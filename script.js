@@ -47,18 +47,3 @@ function showWelcomeScreen() {
         </button>
     `;
 }
-
-function startGame() {
-    const container = document.querySelector(".login-container");
-
-    container.innerHTML = `
-        <div class="gift">🧩</div>
-        <h1>Your Mission Begins!</h1>
-        <p class="subtitle">
-            Solve the challenges to uncover your mystery.
-        </p>
-        <h2>Challenge 1</h2>
-        <p>Something exciting is waiting for you...</p>
-        <p>Game coming in the next development stage!</p>
-    `;
-}
