@@ -47,3 +47,41 @@ function showWelcomeScreen() {
         </button>
     `;
 }
+
+
+function startGame() {
+    const container = document.querySelector(".login-container");
+
+    container.innerHTML = `
+        <div class="game">
+            <h1>🎮 Secret Santa Challenge</h1>
+            <h2>Challenge 1</h2>
+            <p>Welcome, Revathy!</p>
+            <p>Your first mystery awaits.</p>
+            <h3>🍬 Solve the puzzle to unlock your first clue!</h3>
+            <p>What has keys but cannot open locks?</p>
+
+            <input type="text" id="answer"
+                placeholder="Enter your answer">
+
+            <button onclick="checkAnswer()">
+                Submit Answer
+            </button>
+
+            <p id="feedback"></p>
+        </div>
+    `;
+}
+
+function checkAnswer() {
+    const answer = document.getElementById("answer").value
+        .trim().toLowerCase();
+
+    const feedback = document.getElementById("feedback");
+
+    if (answer === "piano") {
+        feedback.textContent = "🎉 Correct! Your first clue is unlocked!";
+    } else {
+        feedback.textContent = "❌ Not quite! Try again!";
+    }
+}
