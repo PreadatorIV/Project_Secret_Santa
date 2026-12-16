@@ -318,6 +318,7 @@ function showScreen(screenId) {
   document.getElementById(screenId).classList.remove("hidden");
 }
 
+
 function verifyLogin() {
   const user = document.getElementById("userId").value.trim();
   const password = document.getElementById("password").value;
@@ -341,7 +342,7 @@ function verifyLogin() {
     showScreen("riddleScreen");
   }
 }
-
+  
 function verifyRiddle() {
   const answer = document.getElementById("riddleAnswer").value.trim();
   const message = document.getElementById("riddleMessage");
