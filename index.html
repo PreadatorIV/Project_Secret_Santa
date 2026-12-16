@@ -3,480 +3,279 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROJECT UNKNOWN SANTA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Unknown Santa</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  padding: 15px;
-  background: linear-gradient(145deg,#071629,#153e61);
-  color: white;
+  min-height: 100vh;
   font-family: Arial, sans-serif;
+  color: white;
+  background:
+    radial-gradient(circle at top, #24533f, transparent 55%),
+    linear-gradient(145deg, #071b18, #101827 65%, #35121d);
+  padding: 25px 15px 45px;
 }
 
 .container {
-  max-width: 650px;
+  max-width: 760px;
   margin: auto;
 }
 
 header {
   text-align: center;
+  padding: 35px 10px 25px;
+}
+
+.tag {
+  display: inline-block;
+  color: #ffd98a;
+  border: 1px solid #a77b3c;
+  border-radius: 30px;
+  padding: 8px 15px;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+h1 {
+  font-size: clamp(32px, 8vw, 52px);
+  margin: 22px 0 10px;
+  color: #ffe5a6;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: #d1d8d5;
+  line-height: 1.6;
+}
+
+.progress-box {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 16px;
   padding: 18px;
+  margin: 15px 0 25px;
 }
 
-header h1 {
-  color: #5ddcff;
-  font-size: 27px;
-}
-
-header p { color: #b9d4e9; }
-
-.panel {
-  background: #102b46;
-  border: 1px solid #37658a;
-  border-radius: 15px;
-  padding: 14px;
-  margin-bottom: 17px;
-}
-
-#reference {
-  width: 100%;
-  max-height: 180px;
-  object-fit: contain;
-  border-radius: 10px;
-}
-
-.stats {
+.progress-heading {
   display: flex;
-  gap: 8px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
 }
 
-.stats div {
-  flex: 1;
-  background: #071a2d;
-  padding: 10px 4px;
-  border-radius: 9px;
-  text-align: center;
+.progress-track {
+  height: 9px;
+  background: #26352f;
+  border-radius: 20px;
+  overflow: hidden;
 }
 
-.stats small {
-  display: block;
-  color: #9dc5df;
-  font-size: 11px;
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #d5a34f, #ffe4a0);
+  transition: width .4s;
 }
 
-.stats strong { font-size: 18px; }
-
-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 12px auto;
-  border-radius: 8px;
-  touch-action: manipulation;
+.mission {
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 18px;
+  padding: 20px;
+  margin: 16px 0;
+  transition: .2s;
 }
 
-#board {
-  background: #071426;
-  border: 2px solid #5ddcff;
+.mission h2 {
+  margin: 0 0 8px;
+  color: #ffe5a6;
+  font-size: 21px;
 }
 
-#tray {
-  background: #071426;
-  border: 1px solid #52738d;
+.mission p {
+  color: #d3dad7;
+  line-height: 1.5;
+  font-size: 14px;
 }
 
-#message {
-  text-align: center;
-  color: #ffdc8a;
-  min-height: 24px;
-  font-weight: bold;
+.status {
+  font-size: 12px;
+  color: #e8c77f;
+  margin: 12px 0;
 }
 
 button {
-  padding: 11px 17px;
+  width: 100%;
   border: 0;
-  border-radius: 9px;
-  background: #5ddcff;
-  color: #071629;
+  border-radius: 12px;
+  padding: 14px;
+  background: linear-gradient(90deg, #bd8739, #f2d18a);
+  color: #21170c;
   font-weight: bold;
-  margin: 5px;
+  font-size: 15px;
+  cursor: pointer;
 }
 
-.progress {
-  background: #061426;
-  height: 9px;
-  border-radius: 20px;
-  overflow: hidden;
-  margin-top: 12px;
+button:disabled {
+  background: #48534f;
+  color: #b8c0bc;
+  cursor: not-allowed;
 }
 
-#progressFill {
-  background: #5ddcff;
-  height: 100%;
-  width: 0%;
+.locked {
+  opacity: .55;
 }
 
-#finalHint {
+.complete {
+  border-color: #d6b45d;
+}
+
+.final {
   display: none;
   text-align: center;
-  border: 2px solid #ffd77c;
-  background: #102b46;
-  border-radius: 16px;
-  padding: 25px;
+  background: rgba(207,165,79,.13);
+  border: 1px solid #d6b45d;
+  border-radius: 18px;
+  padding: 28px 20px;
+  margin-top: 25px;
 }
 
-#finalHint h2 {
-  color: #ffd77c;
-  font-size: 30px;
+.final h2 {
+  color: #ffe5a6;
 }
 
-.instructions {
-  color: #b9d4e9;
-  font-size: 13px;
-  line-height: 1.5;
+footer {
+  text-align: center;
+  color: #aebbb5;
+  font-size: 12px;
+  margin-top: 35px;
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
 <header>
-  <p>CLASSIFIED // FINAL MISSION</p>
-  <h1>✈ REBUILD THE DREAMLINER</h1>
-  <p>Restore the Boeing 787 to unlock your final clue.</p>
+  <div class="tag">CLASSIFIED • NORTH POLE OPERATIONS</div>
+  <h1>PROJECT<br>UNKNOWN SANTA</h1>
+  <p class="subtitle">
+    A Christmas mystery awaits you.<br>
+    Three challenges. Three clues. One secret identity.
+  </p>
 </header>
 
-<div class="panel">
-
-  <h3>Aircraft Reference</h3>
-
-  <img id="reference"
-       src="boeing787.jpg"
-       alt="Boeing 787 Dreamliner">
-
-  <button id="toggleReference">Hide Reference</button>
-
-  <p class="instructions">
-    Select a piece from the hangar, then tap its correct
-    position on the assembly board.
-  </p>
-
-</div>
-
-<div class="panel">
-
-  <div class="stats">
-    <div>
-      <small>PIECES</small>
-      <strong id="count">0 / 25</strong>
-    </div>
-
-    <div>
-      <small>PROGRESS</small>
-      <strong id="percentage">0%</strong>
-    </div>
-
-    <div>
-      <small>TIME</small>
-      <strong id="timer">00:00</strong>
-    </div>
+<div class="progress-box">
+  <div class="progress-heading">
+    <strong>MISSION PROGRESS</strong>
+    <strong id="progressText">0 / 3</strong>
   </div>
-
-  <div class="progress">
-    <div id="progressFill"></div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
   </div>
-
-  <h3>Assembly Board</h3>
-  <canvas id="board" width="500" height="500"></canvas>
-
-  <p id="message">Select your first puzzle piece!</p>
-
-  <h3>Piece Hangar</h3>
-  <canvas id="tray" width="500" height="500"></canvas>
-
-  <p class="instructions">
-    25 pieces. 5 rows. 5 columns.
-    Complete the aircraft to finish the mission.
-  </p>
-
-  <button onclick="restartGame()">Restart Puzzle</button>
-
 </div>
 
-<div id="finalHint">
-
-  <h2>FLIGHT RESTORED! ✈</h2>
-
-  <p>Excellent work. Aircraft assembly successful.</p>
-
-  <h2>In your full name.</h2>
-
-  <p>MISSION ACCOMPLISHED</p>
-
+<div class="mission" id="mission1">
+  <h2>🎄 Challenge 01 — Frosty Match</h2>
+  <p>Match the Christmas candies and reach the target score to uncover your first clue.</p>
+  <div class="status" id="status1">● READY TO BEGIN</div>
+  <button id="button1" onclick="openGame(1)">START CHALLENGE 01</button>
 </div>
+
+<div class="mission locked" id="mission2">
+  <h2>🔎 Challenge 02 — Operation Christmas 2027</h2>
+  <p>Search the North Pole control room. Find all seven hidden objects to reveal your next clue.</p>
+  <div class="status" id="status2">🔒 LOCKED — COMPLETE CHALLENGE 01</div>
+  <button id="button2" disabled onclick="openGame(2)">LOCKED</button>
+</div>
+
+<div class="mission locked" id="mission3">
+  <h2>✈️ Challenge 03 — Final Assembly</h2>
+  <p>Assemble the aircraft puzzle. Your final clue is waiting at the destination.</p>
+  <div class="status" id="status3">🔒 LOCKED — COMPLETE CHALLENGE 02</div>
+  <button id="button3" disabled onclick="openGame(3)">LOCKED</button>
+</div>
+
+<div class="final" id="finalReveal">
+  <h2>🎅 MISSION ACCOMPLISHED!</h2>
+  <p>All three challenges are complete.</p>
+  <p><strong>The mystery has been solved.</strong></p>
+  <p>Thank you for being part of this Christmas adventure!</p>
+  <div style="font-size:35px;margin:15px">🎄 🎁 ⭐</div>
+</div>
+
+<footer>
+  PROJECT UNKNOWN SANTA • CHRISTMAS & NEW YEAR 2027
+</footer>
 
 </div>
 
 <script>
+const gameFiles = {
+  1: "challenge1.html",
+  2: "challenge2.html",
+  3: "challenge3.html"
+};
 
-const GRID = 5;
-const SIZE = 500;
-const CELL = SIZE / GRID;
-
-const image = new Image();
-image.src = "boeing787.jpg";
-
-const board = document.getElementById("board");
-const tray = document.getElementById("tray");
-
-const bctx = board.getContext("2d");
-const tctx = tray.getContext("2d");
-
-let pieces = [];
-let selected = null;
-let placed = 0;
-let startTime = Date.now();
-let finished = false;
-
-function shuffle(array) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
+function isComplete(number) {
+  return localStorage.getItem("unknownSantaCompleted" + number) === "true";
 }
 
-function restartGame() {
-
-  pieces = shuffle(
-    Array.from({length: 25}, (_, i) => ({
-      x: i % GRID,
-      y: Math.floor(i / GRID),
-      done: false
-    }))
-  );
-
-  selected = null;
-  placed = 0;
-  finished = false;
-  startTime = Date.now();
-
-  document.getElementById("finalHint").style.display = "none";
-  document.getElementById("message").textContent =
-    "Select your first puzzle piece!";
-
-  updateProgress();
-  render();
+function openGame(number) {
+  if (number > 1 && !isComplete(number - 1)) return;
+  window.location.href = gameFiles[number];
 }
 
-function drawPiece(ctx, piece, x, y) {
+function updateDashboard() {
+  let completed = 0;
 
-  ctx.drawImage(
-    image,
-    piece.x * image.width / GRID,
-    piece.y * image.height / GRID,
-    image.width / GRID,
-    image.height / GRID,
-    x, y, CELL, CELL
-  );
-
-}
-
-function render() {
-
-  // Assembly board
-  bctx.fillStyle = "#071426";
-  bctx.fillRect(0, 0, SIZE, SIZE);
-
-  bctx.strokeStyle = "#52738d";
-  bctx.lineWidth = 1;
-
-  for (let i = 0; i <= GRID; i++) {
-
-    bctx.beginPath();
-    bctx.moveTo(i * CELL, 0);
-    bctx.lineTo(i * CELL, SIZE);
-    bctx.stroke();
-
-    bctx.beginPath();
-    bctx.moveTo(0, i * CELL);
-    bctx.lineTo(SIZE, i * CELL);
-    bctx.stroke();
-
+  for (let i = 1; i <= 3; i++) {
+    if (isComplete(i)) completed++;
   }
 
-  pieces.filter(p => p.done).forEach(p => {
-    drawPiece(bctx, p, p.x * CELL, p.y * CELL);
-  });
-
-  // Piece hangar
-  tctx.fillStyle = "#071426";
-  tctx.fillRect(0, 0, SIZE, SIZE);
-
-  const remaining = pieces.filter(p => !p.done);
-
-  remaining.forEach((p, index) => {
-
-    const x = (index % GRID) * CELL;
-    const y = Math.floor(index / GRID) * CELL;
-
-    p.trayX = x;
-    p.trayY = y;
-
-    drawPiece(tctx, p, x, y);
-
-    tctx.strokeStyle =
-      selected === p ? "#ffd700" : "#52738d";
-
-    tctx.lineWidth = selected === p ? 5 : 1;
-
-    tctx.strokeRect(
-      x + 2, y + 2, CELL - 4, CELL - 4
-    );
-
-  });
-
-}
-
-function updateProgress() {
-
-  const percent = Math.round(placed / 25 * 100);
-
-  document.getElementById("count").textContent =
-    placed + " / 25";
-
-  document.getElementById("percentage").textContent =
-    percent + "%";
+  document.getElementById("progressText").textContent =
+    completed + " / 3";
 
   document.getElementById("progressFill").style.width =
-    percent + "%";
+    (completed / 3 * 100) + "%";
 
-}
+  for (let i = 1; i <= 3; i++) {
+    const card = document.getElementById("mission" + i);
+    const button = document.getElementById("button" + i);
+    const status = document.getElementById("status" + i);
 
-function getPosition(event, canvas) {
-
-  const rect = canvas.getBoundingClientRect();
-
-  return {
-    x: (event.clientX - rect.left) * SIZE / rect.width,
-    y: (event.clientY - rect.top) * SIZE / rect.height
-  };
-
-}
-
-// Select a piece by tapping the hangar.
-tray.addEventListener("pointerdown", event => {
-
-  if (finished) return;
-
-  const pos = getPosition(event, tray);
-
-  selected = pieces.find(p => {
-
-    if (p.done) return false;
-
-    return pos.x >= p.trayX &&
-           pos.x < p.trayX + CELL &&
-           pos.y >= p.trayY &&
-           pos.y < p.trayY + CELL;
-
-  }) || null;
-
-  document.getElementById("message").textContent =
-    selected
-      ? "Piece selected! Now tap its correct position."
-      : "Select a puzzle piece.";
-
-  render();
-
-});
-
-// Place selected piece by tapping the board.
-board.addEventListener("pointerdown", event => {
-
-  if (!selected || finished) return;
-
-  const pos = getPosition(event, board);
-
-  const col = Math.floor(pos.x / CELL);
-  const row = Math.floor(pos.y / CELL);
-
-  if (col === selected.x && row === selected.y) {
-
-    selected.done = true;
-    placed++;
-
-    selected = null;
-
-    document.getElementById("message").textContent =
-      "Correct placement! Well done.";
-
-    updateProgress();
-    render();
-
-    if (placed === 25) {
-
-      finished = true;
-
-      document.getElementById("message").textContent =
-        "All aircraft pieces assembled!";
-
-      document.getElementById("finalHint").style.display =
-        "block";
-
-      document.getElementById("finalHint")
-        .scrollIntoView({behavior: "smooth"});
-
+    if (isComplete(i)) {
+      card.classList.remove("locked");
+      card.classList.add("complete");
+      status.textContent = "✓ COMPLETED";
+      button.disabled = true;
+      button.textContent = "COMPLETED ✓";
+    } else if (i === 1 || isComplete(i - 1)) {
+      card.classList.remove("locked");
+      status.textContent = "● READY TO PLAY";
+      button.disabled = false;
+      button.textContent = "START CHALLENGE 0" + i;
+    } else {
+      card.classList.add("locked");
+      status.textContent =
+        "🔒 LOCKED — COMPLETE CHALLENGE 0" + (i - 1);
+      button.disabled = true;
+      button.textContent = "LOCKED";
     }
-
-  } else {
-
-    document.getElementById("message").textContent =
-      "Incorrect position. Try again!";
-
   }
 
-});
+  if (completed === 3) {
+    document.getElementById("finalReveal").style.display = "block";
+  }
+}
 
-document.getElementById("toggleReference").onclick = () => {
-
-  const ref = document.getElementById("reference");
-
-  ref.hidden = !ref.hidden;
-
-  document.getElementById("toggleReference").textContent =
-    ref.hidden ? "Show Reference" : "Hide Reference";
-
-};
-
-setInterval(() => {
-
-  if (finished) return;
-
-  const seconds = Math.floor((Date.now() - startTime) / 1000);
-
-  const minutes = Math.floor(seconds / 60);
-  const remaining = seconds % 60;
-
-  document.getElementById("timer").textContent =
-    String(minutes).padStart(2, "0") + ":" +
-    String(remaining).padStart(2, "0");
-
-}, 1000);
-
-image.onload = restartGame;
-
-image.onerror = () => {
-  document.getElementById("message").textContent =
-    "Image not found. Check boeing787.jpg is uploaded.";
-};
-
+updateDashboard();
 </script>
 
 </body>
