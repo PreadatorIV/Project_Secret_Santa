@@ -1,0 +1,483 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROJECT UNKNOWN SANTA</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 15px;
+  background: linear-gradient(145deg,#071629,#153e61);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  padding: 18px;
+}
+
+header h1 {
+  color: #5ddcff;
+  font-size: 27px;
+}
+
+header p { color: #b9d4e9; }
+
+.panel {
+  background: #102b46;
+  border: 1px solid #37658a;
+  border-radius: 15px;
+  padding: 14px;
+  margin-bottom: 17px;
+}
+
+#reference {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.stats {
+  display: flex;
+  gap: 8px;
+}
+
+.stats div {
+  flex: 1;
+  background: #071a2d;
+  padding: 10px 4px;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.stats small {
+  display: block;
+  color: #9dc5df;
+  font-size: 11px;
+}
+
+.stats strong { font-size: 18px; }
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px auto;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+
+#board {
+  background: #071426;
+  border: 2px solid #5ddcff;
+}
+
+#tray {
+  background: #071426;
+  border: 1px solid #52738d;
+}
+
+#message {
+  text-align: center;
+  color: #ffdc8a;
+  min-height: 24px;
+  font-weight: bold;
+}
+
+button {
+  padding: 11px 17px;
+  border: 0;
+  border-radius: 9px;
+  background: #5ddcff;
+  color: #071629;
+  font-weight: bold;
+  margin: 5px;
+}
+
+.progress {
+  background: #061426;
+  height: 9px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+#progressFill {
+  background: #5ddcff;
+  height: 100%;
+  width: 0%;
+}
+
+#finalHint {
+  display: none;
+  text-align: center;
+  border: 2px solid #ffd77c;
+  background: #102b46;
+  border-radius: 16px;
+  padding: 25px;
+}
+
+#finalHint h2 {
+  color: #ffd77c;
+  font-size: 30px;
+}
+
+.instructions {
+  color: #b9d4e9;
+  font-size: 13px;
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <p>CLASSIFIED // FINAL MISSION</p>
+  <h1>✈ REBUILD THE DREAMLINER</h1>
+  <p>Restore the Boeing 787 to unlock your final clue.</p>
+</header>
+
+<div class="panel">
+
+  <h3>Aircraft Reference</h3>
+
+  <img id="reference"
+       src="boeing787.jpg"
+       alt="Boeing 787 Dreamliner">
+
+  <button id="toggleReference">Hide Reference</button>
+
+  <p class="instructions">
+    Select a piece from the hangar, then tap its correct
+    position on the assembly board.
+  </p>
+
+</div>
+
+<div class="panel">
+
+  <div class="stats">
+    <div>
+      <small>PIECES</small>
+      <strong id="count">0 / 25</strong>
+    </div>
+
+    <div>
+      <small>PROGRESS</small>
+      <strong id="percentage">0%</strong>
+    </div>
+
+    <div>
+      <small>TIME</small>
+      <strong id="timer">00:00</strong>
+    </div>
+  </div>
+
+  <div class="progress">
+    <div id="progressFill"></div>
+  </div>
+
+  <h3>Assembly Board</h3>
+  <canvas id="board" width="500" height="500"></canvas>
+
+  <p id="message">Select your first puzzle piece!</p>
+
+  <h3>Piece Hangar</h3>
+  <canvas id="tray" width="500" height="500"></canvas>
+
+  <p class="instructions">
+    25 pieces. 5 rows. 5 columns.
+    Complete the aircraft to finish the mission.
+  </p>
+
+  <button onclick="restartGame()">Restart Puzzle</button>
+
+</div>
+
+<div id="finalHint">
+
+  <h2>FLIGHT RESTORED! ✈</h2>
+
+  <p>Excellent work. Aircraft assembly successful.</p>
+
+  <h2>In your full name.</h2>
+
+  <p>MISSION ACCOMPLISHED</p>
+
+</div>
+
+</div>
+
+<script>
+
+const GRID = 5;
+const SIZE = 500;
+const CELL = SIZE / GRID;
+
+const image = new Image();
+image.src = "boeing787.jpg";
+
+const board = document.getElementById("board");
+const tray = document.getElementById("tray");
+
+const bctx = board.getContext("2d");
+const tctx = tray.getContext("2d");
+
+let pieces = [];
+let selected = null;
+let placed = 0;
+let startTime = Date.now();
+let finished = false;
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function restartGame() {
+
+  pieces = shuffle(
+    Array.from({length: 25}, (_, i) => ({
+      x: i % GRID,
+      y: Math.floor(i / GRID),
+      done: false
+    }))
+  );
+
+  selected = null;
+  placed = 0;
+  finished = false;
+  startTime = Date.now();
+
+  document.getElementById("finalHint").style.display = "none";
+  document.getElementById("message").textContent =
+    "Select your first puzzle piece!";
+
+  updateProgress();
+  render();
+}
+
+function drawPiece(ctx, piece, x, y) {
+
+  ctx.drawImage(
+    image,
+    piece.x * image.width / GRID,
+    piece.y * image.height / GRID,
+    image.width / GRID,
+    image.height / GRID,
+    x, y, CELL, CELL
+  );
+
+}
+
+function render() {
+
+  // Assembly board
+  bctx.fillStyle = "#071426";
+  bctx.fillRect(0, 0, SIZE, SIZE);
+
+  bctx.strokeStyle = "#52738d";
+  bctx.lineWidth = 1;
+
+  for (let i = 0; i <= GRID; i++) {
+
+    bctx.beginPath();
+    bctx.moveTo(i * CELL, 0);
+    bctx.lineTo(i * CELL, SIZE);
+    bctx.stroke();
+
+    bctx.beginPath();
+    bctx.moveTo(0, i * CELL);
+    bctx.lineTo(SIZE, i * CELL);
+    bctx.stroke();
+
+  }
+
+  pieces.filter(p => p.done).forEach(p => {
+    drawPiece(bctx, p, p.x * CELL, p.y * CELL);
+  });
+
+  // Piece hangar
+  tctx.fillStyle = "#071426";
+  tctx.fillRect(0, 0, SIZE, SIZE);
+
+  const remaining = pieces.filter(p => !p.done);
+
+  remaining.forEach((p, index) => {
+
+    const x = (index % GRID) * CELL;
+    const y = Math.floor(index / GRID) * CELL;
+
+    p.trayX = x;
+    p.trayY = y;
+
+    drawPiece(tctx, p, x, y);
+
+    tctx.strokeStyle =
+      selected === p ? "#ffd700" : "#52738d";
+
+    tctx.lineWidth = selected === p ? 5 : 1;
+
+    tctx.strokeRect(
+      x + 2, y + 2, CELL - 4, CELL - 4
+    );
+
+  });
+
+}
+
+function updateProgress() {
+
+  const percent = Math.round(placed / 25 * 100);
+
+  document.getElementById("count").textContent =
+    placed + " / 25";
+
+  document.getElementById("percentage").textContent =
+    percent + "%";
+
+  document.getElementById("progressFill").style.width =
+    percent + "%";
+
+}
+
+function getPosition(event, canvas) {
+
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x: (event.clientX - rect.left) * SIZE / rect.width,
+    y: (event.clientY - rect.top) * SIZE / rect.height
+  };
+
+}
+
+// Select a piece by tapping the hangar.
+tray.addEventListener("pointerdown", event => {
+
+  if (finished) return;
+
+  const pos = getPosition(event, tray);
+
+  selected = pieces.find(p => {
+
+    if (p.done) return false;
+
+    return pos.x >= p.trayX &&
+           pos.x < p.trayX + CELL &&
+           pos.y >= p.trayY &&
+           pos.y < p.trayY + CELL;
+
+  }) || null;
+
+  document.getElementById("message").textContent =
+    selected
+      ? "Piece selected! Now tap its correct position."
+      : "Select a puzzle piece.";
+
+  render();
+
+});
+
+// Place selected piece by tapping the board.
+board.addEventListener("pointerdown", event => {
+
+  if (!selected || finished) return;
+
+  const pos = getPosition(event, board);
+
+  const col = Math.floor(pos.x / CELL);
+  const row = Math.floor(pos.y / CELL);
+
+  if (col === selected.x && row === selected.y) {
+
+    selected.done = true;
+    placed++;
+
+    selected = null;
+
+    document.getElementById("message").textContent =
+      "Correct placement! Well done.";
+
+    updateProgress();
+    render();
+
+    if (placed === 25) {
+
+      finished = true;
+
+      document.getElementById("message").textContent =
+        "All aircraft pieces assembled!";
+
+      document.getElementById("finalHint").style.display =
+        "block";
+
+      document.getElementById("finalHint")
+        .scrollIntoView({behavior: "smooth"});
+
+    }
+
+  } else {
+
+    document.getElementById("message").textContent =
+      "Incorrect position. Try again!";
+
+  }
+
+});
+
+document.getElementById("toggleReference").onclick = () => {
+
+  const ref = document.getElementById("reference");
+
+  ref.hidden = !ref.hidden;
+
+  document.getElementById("toggleReference").textContent =
+    ref.hidden ? "Show Reference" : "Hide Reference";
+
+};
+
+setInterval(() => {
+
+  if (finished) return;
+
+  const seconds = Math.floor((Date.now() - startTime) / 1000);
+
+  const minutes = Math.floor(seconds / 60);
+  const remaining = seconds % 60;
+
+  document.getElementById("timer").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(remaining).padStart(2, "0");
+
+}, 1000);
+
+image.onload = restartGame;
+
+image.onerror = () => {
+  document.getElementById("message").textContent =
+    "Image not found. Check boeing787.jpg is uploaded.";
+};
+
+</script>
+
+</body>
+</html>
