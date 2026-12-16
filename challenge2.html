@@ -1,472 +1,194 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Operation Christmas 2027</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<title>Operation: Christmas 2027</title>
 <style>
+:root { color-scheme: dark; --gold:#ffd76a; --ice:#8deaff; }
 * { box-sizing: border-box; }
-
 body {
-  margin: 0;
-  padding: 12px;
-  background: #071426;
-  color: white;
-  font-family: Arial, sans-serif;
+  margin:0; min-height:100vh; padding:18px 12px 32px;
+  font-family:Arial,Helvetica,sans-serif; color:#f5f8ff;
+  background:radial-gradient(circle at top,#17375b 0,#09172b 48%,#050b16 100%);
 }
-
-.container {
-  max-width: 1000px;
-  margin: auto;
+.wrap { width:min(100%,1000px); margin:0 auto; }
+header { text-align:center; margin:4px auto 16px; }
+.kicker { color:var(--ice); letter-spacing:3px; font-size:11px; font-weight:bold; }
+h1 { margin:7px 0; font-size:clamp(24px,5vw,40px); color:var(--gold); text-shadow:0 0 18px #ffb52c66; }
+.subtitle { margin:0; color:#c7d6ec; font-size:14px; line-height:1.5; }
+.panel {
+  background:#0b1c31dd; border:1px solid #5bc8ff55; border-radius:16px;
+  padding:14px; box-shadow:0 12px 35px #0008;
 }
-
-header {
-  text-align: center;
-  padding: 10px 0;
+.topline { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.counter { font-weight:bold; color:#fff; font-size:14px; }
+.counter span { color:var(--gold); }
+button { font:inherit; }
+.action {
+  border:1px solid #8deaff88; color:#eafaff; background:#123454;
+  border-radius:999px; padding:10px 15px; font-weight:bold; cursor:pointer;
+  min-height:42px; touch-action:manipulation;
 }
-
-header h1 {
-  color: #ffd36a;
-  font-size: clamp(23px, 5vw, 36px);
-  text-shadow: 0 0 15px #e9a52d;
-}
-
-header p { color: #bdeaff; }
-
-.status {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 15px 0;
-}
-
-.box {
-  background: #102a46;
-  border: 1px solid #b88c42;
-  border-radius: 12px;
-  text-align: center;
-  padding: 12px;
-}
-
-.box small {
-  display: block;
-  color: #bdeaff;
-}
-
-.box strong {
-  display: block;
-  color: #ffd36a;
-  font-size: 21px;
-  margin-top: 5px;
-}
-
-.instructions {
-  background: #102a46;
-  padding: 15px;
-  border-radius: 12px;
-  border: 1px solid #42698c;
-  margin-bottom: 12px;
-}
-
-.instructions h2 {
-  color: #ffd36a;
-  margin-top: 0;
-  font-size: 20px;
-}
-
-#targets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.target {
-  padding: 8px 11px;
-  border-radius: 25px;
-  background: #193d5d;
-  border: 1px solid #547b9b;
-  font-size: 14px;
-}
-
-.target.done {
-  color: #79ffc0;
-  text-decoration: line-through;
-  border-color: #79ffc0;
-}
-
+.action:disabled { opacity:.4; cursor:not-allowed; }
+#hintText { min-height:22px; margin:0 0 10px; color:#ffe39b; font-size:13px; line-height:1.4; }
 .scene {
-  width: 100%;
-  position: relative;
-  aspect-ratio: 4 / 3;
-  border: 3px solid #d7a64e;
-  border-radius: 13px;
-  overflow: hidden;
-  background: #09182b;
+  position:relative; width:100%; overflow:hidden; border-radius:12px;
+  border:2px solid #75dfff88; background:#08111e;
 }
-
-.scene img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
+.scene img { display:block; width:100%; height:auto; }
 .hotspot {
-  position: absolute;
-  width: 12%;
-  height: 15%;
-  transform: translate(-50%, -50%);
-  border: 2px solid transparent;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  touch-action: manipulation;
+  position:absolute; transform:translate(-50%,-50%); padding:0; margin:0;
+  border:2px solid transparent; border-radius:14px; background:transparent;
+  cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
 }
-
+.hotspot:focus-visible { outline:3px solid #fff; }
+.hotspot:hover { border-color:#fff9; background:#ffffff12; }
 .hotspot.found {
-  border: 3px solid #63ffad;
-  background: #63ffad35;
-  box-shadow: 0 0 18px #63ffad;
+  border:3px solid #54ff9b; background:#1aff8b22;
+  box-shadow:0 0 0 3px #061a12aa,0 0 18px #54ff9b99;
+  pointer-events:none;
 }
-
-.feedback {
-  text-align: center;
-  min-height: 35px;
-  margin: 12px 0;
-  color: #bdeaff;
-  font-weight: bold;
+.hotspot.found::after {
+  content:"✓"; position:absolute; top:-13px; right:-10px; width:26px; height:26px;
+  display:grid; place-items:center; border-radius:50%; background:#0b8f50;
+  color:white; font-weight:bold; font-size:17px; border:2px solid white;
 }
-
-.buttons {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
+.object-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; }
+.object-chip {
+  border:1px solid #54708f; color:#dbe8f7; background:#10243b;
+  padding:7px 10px; border-radius:999px; font-size:12px;
 }
-
-button {
-  border: 0;
-  padding: 12px 20px;
-  border-radius: 25px;
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-#hintButton {
-  background: #ffd36a;
-  color: #17243a;
-}
-
-#hintButton:disabled {
-  background: #555e69;
-  color: #c5cbd2;
-  cursor: not-allowed;
-}
-
-#restartButton {
-  background: #214665;
-  color: white;
-  border: 1px solid #74a5c9;
-}
-
-.hintText {
-  text-align: center;
-  color: #ffe69b;
-  min-height: 35px;
-  margin-top: 12px;
-  line-height: 1.5;
-}
-
+.object-chip.done { border-color:#54ff9b; color:#8dffbd; text-decoration:line-through; }
+.note { color:#a9bdd5; font-size:11px; line-height:1.5; margin:12px 2px 0; }
 .overlay {
-  position: fixed;
-  inset: 0;
-  background: #000e;
-  display: none;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  z-index: 10;
+  display:none; position:fixed; inset:0; z-index:10; padding:20px;
+  background:#020814eF; align-items:center; justify-content:center;
 }
-
+.overlay.show { display:flex; }
 .modal {
-  background: #102a46;
-  border: 2px solid #ffd36a;
-  border-radius: 18px;
-  padding: 25px;
-  text-align: center;
-  max-width: 420px;
-  width: 100%;
+  width:min(100%,440px); padding:26px 20px; text-align:center;
+  background:linear-gradient(160deg,#173b5c,#091629);
+  border:1px solid var(--gold); border-radius:20px; box-shadow:0 0 40px #ffc94a33;
 }
-
-.modal h2 { color: #ffd36a; }
-
-.finalClue {
-  color: #78ffc2;
-  font-size: 30px;
-  font-weight: bold;
-  margin: 20px 0;
-  letter-spacing: 2px;
-}
-
-@media(max-width: 600px) {
-  body { padding: 8px; }
-  .scene { aspect-ratio: 4 / 3; }
-  .hotspot { width: 15%; height: 17%; }
+.modal h2 { color:var(--gold); margin:0 0 12px; }
+.modal p { color:#e4efff; line-height:1.6; }
+.clue { font-size:clamp(24px,6vw,34px); font-weight:900; letter-spacing:2px; color:#8deaff; margin:18px 0; }
+@media (max-width:520px) {
+  body { padding:12px 8px 24px; }
+  .panel { padding:10px; }
+  .hotspot { border-radius:10px; }
+  .object-chip { font-size:11px; padding:7px 8px; }
 }
 </style>
 </head>
-
 <body>
-<div class="container">
+<div class="wrap">
+  <header>
+    <div class="kicker">PROJECT UNKNOWN SANTA • MISSION 02</div>
+    <h1>OPERATION: CHRISTMAS 2027</h1>
+    <p class="subtitle">The North Pole control room is hiding seven important objects.<br>Find every one to unlock the next clue.</p>
+  </header>
 
-<header>
-  <h1>🎄 OPERATION: CHRISTMAS 2027 🎄</h1>
-  <p>NORTH POLE CLASSIFIED SEARCH MISSION</p>
-</header>
+  <main class="panel">
+    <div class="topline">
+      <div class="counter">OBJECTS FOUND: <span id="count">0</span> / 7</div>
+      <button class="action" id="hintButton" type="button" disabled>🔒 HINTS LOCKED</button>
+    </div>
+    <p id="hintText" aria-live="polite">Find any 2 objects to unlock hints.</p>
 
-<div class="status">
-  <div class="box">
-    <small>OBJECTS FOUND</small>
-    <strong id="foundCount">0 / 7</strong>
-  </div>
+    <div class="scene" id="scene" aria-label="North Pole control room hidden object scene">
+      <img src="christmas-control-room.png" alt="Santa's North Pole control room with hidden Christmas objects">
+      <!-- Hotspots are positioned as percentages of the image. -->
+      <button class="hotspot" data-object="star" aria-label="Find the Golden Star" style="left:12%;top:10%;width:13%;height:17%;"></button>
+      <button class="hotspot" data-object="reindeer" aria-label="Find the Reindeer" style="left:11%;top:43%;width:22%;height:34%;"></button>
+      <button class="hotspot" data-object="sleigh" aria-label="Find Santa's Sleigh" style="left:72%;top:14%;width:27%;height:24%;"></button>
+      <button class="hotspot" data-object="nutcracker" aria-label="Find the Nutcracker" style="left:89%;top:45%;width:13%;height:32%;"></button>
+      <button class="hotspot" data-object="stocking" aria-label="Find the Red Stocking" style="left:79%;top:72%;width:13%;height:24%;"></button>
+      <button class="hotspot" data-object="teddy" aria-label="Find the Teddy Bear" style="left:86%;top:86%;width:22%;height:24%;"></button>
+      <button class="hotspot" data-object="gift" aria-label="Find the Mystery Gift" style="left:13%;top:78%;width:23%;height:24%;"></button>
+    </div>
 
-  <div class="box">
-    <small>HINTS USED</small>
-    <strong id="hintCount">0 / 5</strong>
-  </div>
+    <div class="object-list" id="objectList" aria-label="Objects to find">
+      <span class="object-chip" data-chip="star">⭐ Golden Star</span>
+      <span class="object-chip" data-chip="teddy">🧸 Teddy Bear</span>
+      <span class="object-chip" data-chip="nutcracker">🎎 Nutcracker</span>
+      <span class="object-chip" data-chip="gift">🎁 Mystery Gift</span>
+      <span class="object-chip" data-chip="reindeer">🦌 Reindeer</span>
+      <span class="object-chip" data-chip="stocking">🧦 Red Stocking</span>
+      <span class="object-chip" data-chip="sleigh">🛷 Santa's Sleigh</span>
+    </div>
+    <p class="note">Tip: Tap an object in the picture. Hints become available after you find two objects. Works with touch on phones and tablets.</p>
+  </main>
 </div>
 
-<div class="instructions">
-  <h2>🎅 THE MYSTERY ROOM</h2>
-  <p>
-    Santa's secret control room is filled with hidden Christmas objects.
-    Find all seven objects to complete your mission!
-  </p>
-  <div id="targets"></div>
-</div>
-
-<div class="scene">
-
-  <img src="christmas-control-room.png"
-       alt="Christmas futuristic control room">
-
-  <!-- Hidden object search locations -->
-
-  <button class="hotspot"
-    style="left:17%;top:18%"
-    data-object="0" aria-label="Search for golden star"></button>
-
-  <button class="hotspot"
-    style="left:91%;top:75%"
-    data-object="1" aria-label="Search for teddy bear"></button>
-
-  <button class="hotspot"
-    style="left:96%;top:39%"
-    data-object="2" aria-label="Search for nutcracker"></button>
-
-  <button class="hotspot"
-    style="left:29%;top:67%"
-    data-object="3" aria-label="Search for mystery gift"></button>
-
-  <button class="hotspot"
-    style="left:8%;top:62%"
-    data-object="4" aria-label="Search for reindeer"></button>
-
-  <button class="hotspot"
-    style="left:95%;top:65%"
-    data-object="5" aria-label="Search for red stocking"></button>
-
-  <button class="hotspot"
-    style="left:81%;top:22%"
-    data-object="6" aria-label="Search for Santa's sleigh"></button>
-
-</div>
-
-<div class="feedback" id="feedback">
-  Tap the scene and find all seven objects!
-</div>
-
-<div class="buttons">
-  <button id="hintButton" disabled>
-    🔒 Hint Locked (Find 2 Objects)
-  </button>
-
-  <button id="restartButton">
-    ↻ Restart
-  </button>
-</div>
-
-<div class="hintText" id="hintText"></div>
-
-</div>
-
-<div class="overlay" id="overlay">
+<div class="overlay" id="completeOverlay" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
   <div class="modal">
-    <h2>🎉 MISSION ACCOMPLISHED! 🎉</h2>
-    <p>
-      Excellent work, agent!
-      All seven hidden objects have been recovered.
-    </p>
-
-    <div class="finalClue">IS HIDDEN IN</div>
-
-    <p>The North Pole mission is complete!</p>
-
-    <button onclick="location.reload()">
-      Play Again
-    </button>
+    <h2 id="completeTitle">MISSION COMPLETE!</h2>
+    <p>You found all seven hidden objects. Your next clue is:</p>
+    <div class="clue">IS HIDDEN IN</div>
+    <p>Return to the mission dashboard to continue.</p>
+    <button class="action" id="continueButton" type="button">RETURN TO DASHBOARD</button>
   </div>
 </div>
 
 <script>
-
 const objects = [
-  {
-    name: "Golden Star",
-    hint: "Look towards the upper-left area of the Christmas room."
-  },
-  {
-    name: "Teddy Bear",
-    hint: "Search around the lower-right side of the room."
-  },
-  {
-    name: "Nutcracker",
-    hint: "Look on the right side, around the middle."
-  },
-  {
-    name: "Mystery Gift",
-    hint: "Look near the presents on the lower-left side."
-  },
-  {
-    name: "Reindeer",
-    hint: "Search the left side of the room."
-  },
-  {
-    name: "Red Stocking",
-    hint: "Look towards the right side, below the middle."
-  },
-  {
-    name: "Santa's Sleigh",
-    hint: "Look towards the upper-right area of the room."
-  }
+  { id:"star", name:"Golden Star", hint:"Look high on the left, shining above the Christmas tree." },
+  { id:"teddy", name:"Teddy Bear", hint:"A soft friend is sitting in the lower-right corner." },
+  { id:"nutcracker", name:"Nutcracker", hint:"A toy soldier stands on the far right beside the large screen." },
+  { id:"gift", name:"Mystery Gift", hint:"Search among the presents near the lower-left side." },
+  { id:"reindeer", name:"Reindeer", hint:"Santa's antlered friend is on the left side of the room." },
+  { id:"stocking", name:"Red Stocking", hint:"A red stocking hangs on the right, below the control screen." },
+  { id:"sleigh", name:"Santa's Sleigh", hint:"Look along the upper-right shelf." }
 ];
-
-let found = [];
+const found = new Set();
 let hintsUsed = 0;
-
-const targets = document.getElementById("targets");
+const maxHints = 5;
+const countEl = document.getElementById("count");
 const hintButton = document.getElementById("hintButton");
 const hintText = document.getElementById("hintText");
-const feedback = document.getElementById("feedback");
-
-function renderTargets() {
-  targets.innerHTML = "";
-
-  objects.forEach((obj, index) => {
-    const item = document.createElement("span");
-    item.className = "target";
-
-    item.textContent = found.includes(index)
-      ? "✓ " + obj.name
-      : "🔎 " + obj.name;
-
-    if (found.includes(index)) {
-      item.classList.add("done");
-    }
-
-    targets.appendChild(item);
-  });
-}
-
-function updateProgress() {
-  document.getElementById("foundCount").textContent =
-    found.length + " / 7";
-
-  document.getElementById("hintCount").textContent =
-    hintsUsed + " / 5";
-
-  if (found.length >= 2) {
-    hintButton.disabled = false;
-    hintButton.textContent =
-      hintsUsed >= 5 ? "✓ All Hints Used" : "💡 Get a Hint";
-  } else {
-    hintButton.disabled = true;
-    hintButton.textContent =
-      "🔒 Hint Locked (Find 2 Objects)";
-  }
-
-  renderTargets();
-}
 
 document.querySelectorAll(".hotspot").forEach(button => {
-
   button.addEventListener("click", () => {
+    const id = button.dataset.object;
+    if (found.has(id)) return;
+    found.add(id);
+    button.classList.add("found");
+    const chip = document.querySelector(`[data-chip="${id}"]`);
+    if (chip) chip.classList.add("done");
+    countEl.textContent = found.size;
 
-    const index = Number(button.dataset.object);
-
-    if (found.includes(index)) {
-      feedback.textContent = "You already found this object!";
-      return;
+    if (found.size >= 2 && hintsUsed < maxHints) {
+      hintButton.disabled = false;
+      hintButton.textContent = `💡 HINT (${maxHints - hintsUsed} LEFT)`;
+      hintText.textContent = "Hints unlocked. Use one if you get stuck.";
     }
 
-    found.push(index);
-    button.classList.add("found");
-
-    feedback.textContent =
-      "✨ Found: " + objects[index].name + "!";
-
-    updateProgress();
-
-    if (found.length === 7) {
-      setTimeout(() => {
-        document.getElementById("overlay").style.display = "flex";
-      }, 700);
+    if (found.size === objects.length) {
+      localStorage.setItem("unknownSantaCompleted2", "true");
+      hintButton.disabled = true;
+      hintText.textContent = "All objects found!";
+      document.getElementById("completeOverlay").classList.add("show");
     }
   });
-
 });
 
 hintButton.addEventListener("click", () => {
-
-  if (found.length < 2 || hintsUsed >= 5) return;
-
-  const remaining = objects
-    .map((obj, index) => ({...obj, index}))
-    .filter(obj => !found.includes(obj.index));
-
-  if (remaining.length === 0) return;
-
-  const nextHint = remaining[0];
-
-  hintText.textContent =
-    "💡 HINT " + (hintsUsed + 1) + ": " + nextHint.hint;
-
+  if (found.size < 2 || hintsUsed >= maxHints) return;
+  const next = objects.find(item => !found.has(item.id));
+  if (!next) return;
   hintsUsed++;
-
-  updateProgress();
+  hintText.textContent = "HINT: " + next.hint;
+  const remaining = maxHints - hintsUsed;
+  hintButton.textContent = remaining ? `💡 HINT (${remaining} LEFT)` : "HINTS USED";
+  if (!remaining) hintButton.disabled = true;
 });
 
-document.getElementById("restartButton")
-  .addEventListener("click", () => {
-
-    found = [];
-    hintsUsed = 0;
-
-    document.querySelectorAll(".hotspot")
-      .forEach(button => button.classList.remove("found"));
-
-    hintText.textContent = "";
-    feedback.textContent =
-      "Mission restarted! Find all seven objects.";
-
-    updateProgress();
-  });
-
-updateProgress();
-
+document.getElementById("continueButton").addEventListener("click", () => {
+  window.location.href = "index.html";
+});
 </script>
 </body>
 </html>
