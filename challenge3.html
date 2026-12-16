@@ -215,15 +215,25 @@ button {
 
   <p>Excellent work. Aircraft assembly successful.</p>
 
-  <h2>In your full name.</h2>
+  <h2>MISSION ACCOMPLISHED</h2>
 
-  <p>MISSION ACCOMPLISHED</p>
-  
-<button onclick="window.location.href='index.html'">
-  CONTINUE TO FINAL REVEAL
-</button>
-  
-</div>
+  <button onclick="showFinalClue()">
+    NEXT ➜
+  </button>
+
+  <div id="finalClue" style="display:none; margin-top:20px;">
+    <p style="color:#5ddcff; letter-spacing:2px;">
+      FINAL CLUE
+    </p>
+
+    <h2>MY NAME IS HIDDEN IN YOUR FULL NAME.</h2>
+
+    <p>Think carefully, Revathy. 🎄</p>
+
+    <button onclick="window.location.href='index.html'">
+      CONTINUE ➜
+    </button>
+  </div>
 
 </div>
 
@@ -486,6 +496,12 @@ image.onerror = () => {
     "Image not found. Check boeing787.jpg is uploaded.";
 };
 
+  function showFinalClue() {
+  document.getElementById("finalClue").style.display = "block";
+
+  document.getElementById("finalClue")
+    .scrollIntoView({ behavior: "smooth" });
+}
 </script>
 <script src="./santa-audio.js"></script>
 </body>
