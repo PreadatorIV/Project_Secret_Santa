@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frosty Match | Secret Santa</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;padding:20px 12px;
+  font-family:Arial,sans-serif;text-align:center;color:white;
+  background:linear-gradient(145deg,#071b35,#123d59,#071b35);
+}
+.container{max-width:480px;margin:auto}
+h1{font-size:32px;margin:8px 0;color:#ffe59a}
+.subtitle{color:#d8eaff;margin:8px 0 18px}
+.panel{
+  display:flex;justify-content:space-around;gap:8px;
+  background:#ffffff18;border:1px solid #ffffff30;
+  border-radius:14px;padding:13px;margin-bottom:14px;
+}
+.stat{font-size:13px;color:#d8eaff}
+.stat strong{display:block;font-size:23px;color:#fff;margin-top:5px}
+.target{color:#ffe59a;font-weight:bold;margin-bottom:12px}
+#board{
+  display:grid;grid-template-columns:repeat(8,1fr);
+  gap:5px;background:#ffffff20;padding:7px;
+  border-radius:15px;border:2px solid #ffffff45;
+  touch-action:pan-y;
+}
+.candy{
+  aspect-ratio:1;border:0;border-radius:10px;
+  background:linear-gradient(145deg,#ffffff,#cbd9ec);
+  font-size:clamp(19px,6vw,29px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 3px 0 #71839c;
+  user-select:none;transition:transform .12s,opacity .15s;
+  padding:0;
+}
+.candy.selected{
+  outline:3px solid #ffe36e;
+  transform:scale(.9);
+  background:#fff4bf;
+}
+.candy.hint{outline:3px solid #5dffbd;animation:pulse .6s infinite alternate}
+.candy.empty{opacity:0;transform:scale(.5)}
+@keyframes pulse{to{transform:scale(.88)}}
+.controls{display:flex;gap:10px;margin:16px 0}
+button.action{
+  flex:1;border:0;border-radius:12px;padding:13px 8px;
+  font-size:15px;font-weight:bold;cursor:pointer;
+  background:#ffe08a;color:#17334b;
+}
+button.action:active{transform:scale(.97)}
+#message{min-height:26px;color:#d8efff;font-size:14px}
+.rules{
+  margin-top:15px;background:#ffffff12;border-radius:12px;
+  padding:12px;color:#d8eaff;font-size:13px;line-height:1.6
+}
+.overlay{
+  display:none;position:fixed;inset:0;background:#061526eF;
+  z-index:5;align-items:center;justify-content:center;padding:20px
+}
+.modal{
+  max-width:370px;width:100%;background:#123b56;
+  border:2px solid #ffe08a;border-radius:20px;
+  padding:28px 20px;box-shadow:0 15px 50px #0008
+}
+.modal h2{color:#ffe08a;font-size:28px}
+.clue{font-size:34px;color:#fff;font-weight:bold;letter-spacing:3px;
+  padding:15px;background:#ffffff18;border-radius:12px}
+.modal p{line-height:1.5;color:#e0efff}
+@media(max-width:360px){#board{gap:3px;padding:5px}.candy{border-radius:7px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>❄️ FROSTY MATCH 🎄</h1>
+  <div class="subtitle">Christmas Mystery – Challenge 1</div>
+
+  <div class="panel">
+    <div class="stat">SCORE<strong id="score">0</strong></div>
+    <div class="stat">MOVES<strong id="moves">25</strong></div>
+    <div class="stat">TARGET<strong>1000</strong></div>
+  </div>
+
+  <div class="target">🎯 Match the Christmas candies and reach 1,000 points!</div>
+  <div id="board"></div>
+
+  <div class="controls">
+    <button class="action" onclick="showHint()">💡 Hint</button>
+    <button class="action" onclick="restartGame()">🔄 Restart</button>
+  </div>
+  <div id="message">Tap one candy, then tap an adjacent candy to swap!</div>
+
+  <div class="rules">
+    🍬 Match 3 or more identical candies.<br>
+    ⭐ Bigger matches earn bonus points.<br>
+    🎁 Reach 1,000 points to unlock your secret clue!
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="resultTitle">🎉 Challenge Complete!</h2>
+    <p id="resultText">You have unlocked your first clue.</p>
+    <div id="clueArea" class="clue">MY NAME</div>
+    <p id="resultExtra">Keep this clue safe. Your mystery continues!</p>
+    <button class="action" onclick="restartGame()">Play Again</button>
+  </div>
+</div>
+
+<script>
+const SIZE=8;
+const TYPES=["🍬","🍭","🍫","🍪","🍩","⭐"];
+const TARGET=1000;
+let board=[];
+let score=0;
+let moves=25;
+let selected=null;
+let busy=false;
+let hintTimer=null;
+
+const boardEl=document.getElementById("board");
+const messageEl=document.getElementById("message");
+
+function randomCandy(){
+  return Math.floor(Math.random()*TYPES.length);
+}
+
+function makeBoard(){
+  board=[];
+  for(let r=0;r<SIZE;r++){
+    board[r]=[];
+    for(let c=0;c<SIZE;c++){
+      let candy;
+      do{
+        candy=randomCandy();
+      }while(
+        (c>=2 && board[r][c-1]===candy && board[r][c-2]===candy) ||
+        (r>=2 && board[r-1][c]===candy && board[r-2][c]===candy)
+      );
+      board[r][c]=candy;
+    }
+  }
+  if(!hasPossibleMove()) makeBoard();
+}
+
+function render(){
+  boardEl.innerHTML="";
+  for(let r=0;r<SIZE;r++){
+    for(let c=0;c<SIZE;c++){
+      const cell=document.createElement("button");
+      cell.className="candy";
+      cell.textContent=TYPES[board[r][c]];
+      cell.setAttribute("aria-label","Candy");
+      cell.dataset.r=r;
+      cell.dataset.c=c;
+      if(selected && selected.r===r && selected.c===c)
+        cell.classList.add("selected");
+      cell.addEventListener("click",()=>tapCell(r,c));
+      boardEl.appendChild(cell);
+    }
+  }
+  document.getElementById("score").textContent=score;
+  document.getElementById("moves").textContent=moves;
+}
+
+function getMatches(){
+  const found=new Set();
+
+  // Horizontal matches
+  for(let r=0;r<SIZE;r++){
+    let c=0;
+    while(c<SIZE){
+      let end=c+1;
+      while(end<SIZE && board[r][end]===board[r][c]) end++;
+      if(board[r][c]!==null && end-c>=3){
+        for(let k=c;k<end;k++) found.add(r*SIZE+k);
+      }
+      c=end;
+    }
+  }
+
+  // Vertical matches
+  for(let c=0;c<SIZE;c++){
+    let r=0;
+    while(r<SIZE){
+      let end=r+1;
+      while(end<SIZE && board[end][c]===board[r][c]) end++;
+      if(board[r][c]!==null && end-r>=3){
+        for(let k=r;k<end;k++) found.add(k*SIZE+c);
+      }
+      r=end;
+    }
+  }
+  return [...found];
+}
+
+function adjacent(a,b){
+  return Math.abs(a.r-b.r)+Math.abs(a.c-b.c)===1;
+}
+
+function swap(a,b){
+  const temp=board[a.r][a.c];
+  board[a.r][a.c]=board[b.r][b.c];
+  board[b.r][b.c]=temp;
+}
+
+function tapCell(r,c){
+  if(busy || moves<=0 || score>=TARGET) return;
+  clearHint();
+
+  const current={r,c};
+
+  if(!selected){
+    selected=current;
+    render();
+    return;
+  }
+
+  if(selected.r===r && selected.c===c){
+    selected=null;
+    render();
+    return;
+  }
+
+  if(!adjacent(selected,current)){
+    selected=current;
+    render();
+    return;
+  }
+
+  const first=selected;
+  selected=null;
+  swap(first,current);
+
+  if(getMatches().length===0){
+    swap(first,current);
+    render();
+    messageEl.textContent="No match there! Try another swap.";
+    return;
+  }
+
+  moves--;
+  busy=true;
+  render();
+  messageEl.textContent="Nice move! Matching candies...";
+  resolveBoard();
+}
+
+function sleep(ms){
+  return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function resolveBoard(){
+  let cascade=0;
+
+  while(true){
+    const matches=getMatches();
+    if(matches.length===0) break;
+
+    cascade++;
+    const bonus=matches.length>=5?50:(matches.length>=4?20:0);
+    score+=matches.length*10+bonus;
+    document.getElementById("score").textContent=score;
+
+    messageEl.textContent=cascade>1
+      ? "🔥 CASCADE x"+cascade+"! Bonus points!"
+      : "✨ Sweet match!";
+
+    const cells=[...boardEl.children];
+    matches.forEach(index=>{
+      if(cells[index]) cells[index].classList.add("empty");
+    });
+
+    await sleep(220);
+
+    matches.forEach(index=>{
+      const r=Math.floor(index/SIZE);
+      const c=index%SIZE;
+      board[r][c]=null;
+    });
+
+    // Gravity
+    for(let c=0;c<SIZE;c++){
+      let write=SIZE-1;
+      for(let r=SIZE-1;r>=0;r--){
+        if(board[r][c]!==null){
+          board[write][c]=board[r][c];
+          if(write!==r) board[r][c]=null;
+          write--;
+        }
+      }
+      for(let r=write;r>=0;r--){
+        board[r][c]=randomCandy();
+      }
+    }
+
+    render();
+    await sleep(220);
+  }
+
+  busy=false;
+
+  if(score>=TARGET){
+    showWin();
+    return;
+  }
+
+  if(moves<=0){
+    showLose();
+    return;
+  }
+
+  if(!hasPossibleMove()){
+    messageEl.textContent="Board shuffled! Keep matching.";
+    shuffleBoard();
+  }else{
+    messageEl.textContent="Great! Make your next move.";
+  }
+}
+
+function hasPossibleMove(){
+  for(let r=0;r<SIZE;r++){
+    for(let c=0;c<SIZE;c++){
+      const a={r,c};
+      const neighbours=[{r:r+1,c},{r:r-1,c},{r,c:c+1},{r,c:c-1}];
+      for(const b of neighbours){
+        if(b.r<0||b.r>=SIZE||b.c<0||b.c>=SIZE) continue;
+        swap(a,b);
+        const works=getMatches().length>0;
+        swap(a,b);
+        if(works) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function shuffleBoard(){
+  const all=board.flat();
+  for(let i=all.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [all[i],all[j]]=[all[j],all[i]];
+  }
+  board=Array.from({length:SIZE},(_,r)=>
+    all.slice(r*SIZE,(r+1)*SIZE)
+  );
+  if(getMatches().length>0 || !hasPossibleMove()){
+    makeBoard();
+  }
+  render();
+}
+
+function showHint(){
+  if(busy || moves<=0 || score>=TARGET) return;
+  clearHint();
+
+  for(let r=0;r<SIZE;r++){
+    for(let c=0;c<SIZE;c++){
+      const a={r,c};
+      const neighbours=[{r:r+1,c},{r,c:c+1}];
+      for(const b of neighbours){
+        if(b.r>=SIZE||b.c>=SIZE) continue;
+        swap(a,b);
+        const works=getMatches().length>0;
+        swap(a,b);
+        if(works){
+          const cells=boardEl.children;
+          cells[r*SIZE+c].classList.add("hint");
+          cells[b.r*SIZE+b.c].classList.add("hint");
+          messageEl.textContent="💡 Try swapping the glowing candies!";
+          hintTimer=setTimeout(clearHint,1800);
+          return;
+        }
+      }
+    }
+  }
+  shuffleBoard();
+}
+
+function clearHint(){
+  if(hintTimer) clearTimeout(hintTimer);
+  hintTimer=null;
+  document.querySelectorAll(".hint").forEach(el=>el.classList.remove("hint"));
+}
+
+function showWin(){
+  busy=true;
+  document.getElementById("resultTitle").textContent="🎉 Challenge Complete!";
+  document.getElementById("resultText").textContent=
+    "Fantastic! You scored "+score+" points and unlocked your first clue:";
+  document.getElementById("clueArea").textContent="MY NAME";
+  document.getElementById("resultExtra").textContent=
+    "Remember this clue! Your mystery continues in Challenge 2.";
+  document.getElementById("overlay").style.display="flex";
+}
+
+function showLose(){
+  busy=true;
+  document.getElementById("resultTitle").textContent="❄️ Almost There!";
+  document.getElementById("resultText").textContent=
+    "You scored "+score+" points. You need 1,000 to unlock the clue.";
+  document.getElementById("clueArea").textContent="🔒 LOCKED";
+  document.getElementById("resultExtra").textContent=
+    "Give it another try. The mystery is waiting!";
+  document.getElementById("overlay").style.display="flex";
+}
+
+function restartGame(){
+  score=0;
+  moves=25;
+  selected=null;
+  busy=false;
+  clearHint();
+  document.getElementById("overlay").style.display="none";
+  messageEl.textContent="Tap a candy, then tap an adjacent candy to swap!";
+  makeBoard();
+  render();
+}
+
+restartGame();
+</script>
+</body>
+</html>
