@@ -1,125 +1,94 @@
 
-(function () {
-  let audioContext;
-  let soundEnabled = true;
+(() => {
+  let ctx;
+  let playing = false;
+  let timer = null;
+  let nextNote = 0;
+  let step = 0;
 
-  function unlockAudio() {
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
+  const melody = [
+    523.25, 659.25, 783.99, 659.25,
+    587.33, 698.46, 880.00, 698.46,
+    523.25, 659.25, 783.99, 1046.5,
+    880.00, 783.99, 659.25, 587.33
+  ];
 
-    if (!AudioContextClass) return;
+  function note(freq, start, duration, volume, type) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
 
-    if (!audioContext) {
-      audioContext = new AudioContextClass();
-    }
-
-    if (audioContext.state === "suspended") {
-      audioContext.resume();
-    }
-  }
-
-  function tone(frequency, duration, type = "sine", volume = 0.12, delay = 0) {
-    if (!soundEnabled) return;
-    unlockAudio();
-    if (!audioContext) return;
-
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    const start = audioContext.currentTime + delay;
-
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(frequency, start);
+    osc.type = type;
+    osc.frequency.value = freq;
 
     gain.gain.setValueAtTime(0.001, start);
-    gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.3);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001, start + duration
+    );
 
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
 
-    oscillator.start(start);
-    oscillator.stop(start + duration + 0.03);
+    osc.start(start);
+    osc.stop(start + duration + 0.1);
   }
 
-  const sounds = {
-    click() {
-      tone(650, 0.08, "sine", 0.07);
-    },
+  function scheduleMusic() {
+    while (nextNote < ctx.currentTime + 1) {
+      const t = nextNote;
+      const n = step % melody.length;
 
-    login() {
-      tone(523, 0.18, "sine", 0.12, 0);
-      tone(659, 0.18, "sine", 0.12, 0.15);
-      tone(784, 0.35, "sine", 0.14, 0.3);
-    },
+      // Soft bell melody
+      note(melody[n], t, 2.4, 0.035, "sine");
 
-    correct() {
-      tone(659, 0.15, "sine", 0.12);
-      tone(880, 0.3, "sine", 0.12, 0.13);
-    },
+      // Gentle lower piano-like harmony
+      if (step % 4 === 0) {
+        const chords = [261.63, 329.63, 392.00, 349.23];
+        const chord = chords[Math.floor(step / 4) % 4];
 
-    match() {
-      tone(740, 0.12, "triangle", 0.10);
-      tone(988, 0.16, "triangle", 0.10, 0.09);
-    },
+        note(chord, t, 3.5, 0.018, "triangle");
+        note(chord * 1.5, t, 3.2, 0.009, "sine");
+      }
 
-    combo() {
-      tone(523, 0.14, "triangle", 0.10);
-      tone(659, 0.14, "triangle", 0.10, 0.12);
-      tone(784, 0.14, "triangle", 0.10, 0.24);
-      tone(1047, 0.3, "triangle", 0.12, 0.36);
-    },
-
-    discover() {
-      tone(880, 0.15, "sine", 0.10);
-      tone(1175, 0.25, "sine", 0.12, 0.13);
-    },
-
-    hint() {
-      tone(440, 0.12, "sine", 0.08);
-      tone(660, 0.18, "sine", 0.08, 0.12);
-    },
-
-    place() {
-      tone(420, 0.07, "triangle", 0.08);
-      tone(620, 0.10, "triangle", 0.08, 0.07);
-    },
-
-    victory() {
-      tone(523, 0.22, "triangle", 0.12, 0);
-      tone(659, 0.22, "triangle", 0.12, 0.2);
-      tone(784, 0.22, "triangle", 0.12, 0.4);
-      tone(1047, 0.55, "triangle", 0.14, 0.6);
-    },
-
-    reveal() {
-      tone(392, 0.35, "sine", 0.12, 0);
-      tone(523, 0.35, "sine", 0.12, 0.3);
-      tone(659, 0.35, "sine", 0.12, 0.6);
-      tone(784, 0.7, "sine", 0.14, 0.9);
-    }
-  };
-
-  function play(name) {
-    if (!soundEnabled || !sounds[name]) return;
-    unlockAudio();
-    sounds[name]();
-  }
-
-  function toggleSound() {
-    soundEnabled = !soundEnabled;
-    updateButton();
-
-    if (soundEnabled) {
-      unlockAudio();
-      play("correct");
+      nextNote += 0.75;
+      step++;
     }
   }
 
   function updateButton() {
     const button = document.getElementById("santaSoundToggle");
     if (button) {
-      button.textContent = soundEnabled ? "🔊 SOUND ON" : "🔇 SOUND OFF";
+      button.textContent = playing ? "🔊 MUSIC ON" : "🔇 MUSIC OFF";
     }
+  }
+
+  function startMusic() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+
+    if (!ctx) ctx = new Audio();
+
+    ctx.resume().then(() => {
+      if (playing) return;
+
+      playing = true;
+      nextNote = ctx.currentTime + 0.1;
+      timer = setInterval(scheduleMusic, 200);
+      scheduleMusic();
+      updateButton();
+    });
+  }
+
+  function stopMusic() {
+    playing = false;
+    if (timer) clearInterval(timer);
+    timer = null;
+
+    if (ctx && ctx.state === "running") {
+      ctx.suspend();
+    }
+
+    updateButton();
   }
 
   function createButton() {
@@ -127,38 +96,30 @@
 
     const button = document.createElement("button");
     button.id = "santaSoundToggle";
-    button.textContent = "🔊 SOUND ON";
+    button.textContent = "🔇 MUSIC OFF";
 
     button.style.cssText = `
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 99999;
-      padding: 10px 14px;
-      border: 1px solid #ffd76a;
-      border-radius: 22px;
-      background: #071426;
-      color: #ffd76a;
-      font-weight: bold;
-      font-size: 12px;
-      cursor: pointer;
+      position:fixed;
+      top:12px;
+      right:12px;
+      z-index:99999;
+      padding:11px 15px;
+      border:1px solid #ffe08a;
+      border-radius:25px;
+      background:#071426;
+      color:#ffe08a;
+      font-weight:bold;
+      cursor:pointer;
     `;
 
-    button.addEventListener("click", function () {
-      unlockAudio();
-      toggleSound();
+    button.addEventListener("click", () => {
+      if (playing) stopMusic();
+      else startMusic();
     });
 
     document.body.appendChild(button);
   }
 
   document.addEventListener("DOMContentLoaded", createButton);
-
-  document.addEventListener("pointerdown", unlockAudio, { once: true });
-
-  window.SantaAudio = {
-    play,
-    toggle: toggleSound,
-    unlock: unlockAudio
-  };
+  window.SantaMusic = { start: startMusic, stop: stopMusic };
 })();
