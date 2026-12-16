@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -185,6 +184,24 @@ button:disabled {
   border-radius: 18px;
   padding: 25px;
   background: rgba(207,165,79,.13);
+  margin-top: 25px;
+}
+
+.final p {
+  color: #e4ded0;
+  line-height: 1.8;
+}
+
+.final h2 {
+  line-height: 1.4;
+}
+
+.santa-name {
+  font-size: clamp(38px, 10vw, 58px);
+  color: #ffe5a6;
+  letter-spacing: 5px;
+  text-shadow: 0 0 20px rgba(255,215,120,.4);
+  margin: 25px 0;
 }
 
 footer {
@@ -230,6 +247,7 @@ footer {
 <section id="riddleScreen" class="panel hidden">
   <div class="tag">ACCESS GRANTED</div>
   <h2 style="margin-top:20px">🧩 Riddle 01 — Identity Check</h2>
+
   <p class="subtitle">
     One final verification before your first mission.
     Fill in the blank correctly.
@@ -255,10 +273,12 @@ footer {
   <div class="panel">
     <h2>🎄 Mission Control</h2>
     <p class="subtitle">Your Christmas adventure begins now.</p>
+
     <div style="display:flex;justify-content:space-between">
       <strong>MISSION PROGRESS</strong>
       <strong id="progressText">0 / 3</strong>
     </div>
+
     <div class="progress-track">
       <div class="progress-fill" id="progressFill"></div>
     </div>
@@ -285,12 +305,71 @@ footer {
     <button id="button3" disabled onclick="openGame(3)">LOCKED</button>
   </div>
 
+  <!-- FINAL WISHES -->
   <div id="finalReveal" class="final hidden">
-    <h2>🎅 MISSION ACCOMPLISHED!</h2>
-    <p>All three challenges are complete.</p>
-    <p>The mystery has been solved!</p>
-    <div style="font-size:40px">🎄 🎁 ⭐</div>
-    <p>Thank you for being part of this Christmas adventure.</p>
+
+    <div style="font-size:55px">🎅 🎄 🎁</div>
+
+    <h2>MISSION ACCOMPLISHED!</h2>
+
+    <p>All three challenges successfully completed.</p>
+
+    <p>
+      Agent Revathy, you've solved every mystery.
+      Your mission is officially complete!
+    </p>
+
+    <div style="font-size:40px;margin:20px">
+      ⭐ ❄️ ⭐
+    </div>
+
+    <h2>MERRY CHRISTMAS & HAPPY NEW YEAR 2027!</h2>
+
+    <p>Dear Revathy,</p>
+
+    <p>
+      May this Christmas bring you happiness,
+      laughter and beautiful memories.
+      May the coming year bring you success,
+      exciting adventures and countless reasons to smile.
+    </p>
+
+    <p>
+      This little adventure was created to make
+      your Christmas a little more special.
+    </p>
+
+    <h2 style="margin-top:30px">ONE LAST SECRET REMAINS...</h2>
+
+    <p>Are you ready to meet your Secret Santa?</p>
+
+    <button id="revealButton" onclick="revealSanta()">
+      REVEAL MY SECRET SANTA 🎁
+    </button>
+
+    <div id="santaIdentity" class="hidden">
+
+      <div style="font-size:55px;margin-top:25px">
+        🎉 🎄 🎉
+      </div>
+
+      <p>YOUR SECRET SANTA IS</p>
+
+      <div class="santa-name">KRISHNA ❤️</div>
+
+      <h2>SURPRISE!</h2>
+
+      <p>
+        Hope this little mystery made you smile.
+        Wishing you an amazing Christmas and an incredible 2027!
+      </p>
+
+      <p>With lots of Christmas cheer,</p>
+
+      <h2>YOUR SECRET SANTA 🎅</h2>
+
+    </div>
+
   </div>
 
 </section>
@@ -318,7 +397,6 @@ function showScreen(screenId) {
   document.getElementById(screenId).classList.remove("hidden");
 }
 
-
 function verifyLogin() {
   const user = document.getElementById("userId").value.trim();
   const password = document.getElementById("password").value;
@@ -342,7 +420,7 @@ function verifyLogin() {
     showScreen("riddleScreen");
   }
 }
-  
+
 function verifyRiddle() {
   const answer = document.getElementById("riddleAnswer").value.trim();
   const message = document.getElementById("riddleMessage");
@@ -400,11 +478,13 @@ function updateDashboard() {
       status.textContent = "✓ COMPLETED";
       button.disabled = true;
       button.textContent = "COMPLETED ✓";
+
     } else if (i === 1 || isComplete(i - 1)) {
       card.classList.remove("locked");
       status.textContent = "● READY TO PLAY";
       button.disabled = false;
       button.textContent = "START CHALLENGE 0" + i;
+
     } else {
       card.classList.add("locked");
       status.textContent = "🔒 LOCKED";
@@ -415,6 +495,16 @@ function updateDashboard() {
 
   document.getElementById("finalReveal")
     .classList.toggle("hidden", completed !== 3);
+}
+
+function revealSanta() {
+  document.getElementById("revealButton").classList.add("hidden");
+
+  document.getElementById("santaIdentity")
+    .classList.remove("hidden");
+
+  document.getElementById("santaIdentity")
+    .scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 // Restore the correct stage when the website is opened again.
