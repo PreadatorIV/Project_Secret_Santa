@@ -2,60 +2,500 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project Secret Santa</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Unknown Santa | Final Mission</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px;
+  background: linear-gradient(145deg,#061426,#12385b);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+.container {
+  max-width: 700px;
+  margin: auto;
+}
+
+h1 {
+  color: #65dcff;
+  font-size: 29px;
+}
+
+.subtitle {
+  color: #b9d5e8;
+}
+
+.panel {
+  background: #102b46;
+  border: 1px solid #37658a;
+  border-radius: 16px;
+  padding: 15px;
+  margin: 18px 0;
+}
+
+#reference {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin: 12px auto;
+  border-radius: 8px;
+  touch-action: none;
+}
+
+#board {
+  background: #061426;
+  border: 2px solid #62cfff;
+}
+
+#tray {
+  background: #061426;
+  border: 1px solid #426582;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+.stats div {
+  background: #071a2d;
+  padding: 10px;
+  border-radius: 10px;
+  flex: 1;
+}
+
+.stats small {
+  display: block;
+  color: #9dc5df;
+  font-size: 11px;
+}
+
+.stats strong {
+  font-size: 19px;
+}
+
+.progress {
+  height: 9px;
+  background: #061426;
+  margin: 12px 0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#progressFill {
+  height: 100%;
+  width: 0%;
+  background: #5bdcff;
+}
+
+button {
+  padding: 11px 17px;
+  margin: 5px;
+  border: none;
+  border-radius: 9px;
+  background: #54d5ff;
+  color: #061426;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#message {
+  color: #ffdc8a;
+  min-height: 24px;
+}
+
+#finalHint {
+  display: none;
+  background: linear-gradient(145deg,#163d60,#071426);
+  border: 2px solid #ffd77c;
+  padding: 25px;
+  border-radius: 18px;
+  margin-top: 20px;
+}
+
+#finalHint h2 {
+  color: #ffd77c;
+  font-size: 28px;
+}
+
+</style>
 </head>
+
 <body>
 
-    <main class="login-container">
+<div class="container">
 
-        <div class="snowflake">❄</div>
+<div class="panel">
+  <p>CLASSIFIED • FINAL MISSION</p>
+  <h1>✈ REBUILD THE DREAMLINER</h1>
+  <p class="subtitle">
+    Assemble the Boeing 787 to unlock your final clue.
+  </p>
+</div>
 
-        <h1>🎄 Secret Santa 🎄</h1>
+<div class="panel">
 
-        <p class="subtitle">
-            A little mystery is waiting for you...
-        </p>
+  <h3>Aircraft Reference</h3>
 
-        <div class="gift">🎁</div>
+  <img id="reference"
+       src="boeing787.jpg"
+       alt="Boeing 787 Dreamliner">
 
-        <h2>Welcome, Mystery Solver!</h2>
+  <button id="toggleReference">
+    Hide Reference
+  </button>
 
-        <p>Enter your secret credentials to begin.</p>
+  <p class="subtitle">
+    Drag each tile from the hangar to its correct position.
+  </p>
 
-        <form id="loginForm">
+</div>
 
-            <input
-                type="text"
-                id="username"
-                placeholder="Secret Login ID"
-                required
-            >
+<div class="panel">
 
-            <input
-                type="password"
-                id="password"
-                placeholder="Secret Password"
-                required
-            >
+  <div class="stats">
 
-            <button type="submit">
-                Unlock the Mystery 🔐
-            </button>
+    <div>
+      <small>PIECES</small>
+      <strong id="pieceCount">0 / 36</strong>
+    </div>
 
-        </form>
+    <div>
+      <small>PROGRESS</small>
+      <strong id="percentage">0%</strong>
+    </div>
 
-        <p id="errorMessage"></p>
+    <div>
+      <small>TIME</small>
+      <strong id="timer">00:00</strong>
+    </div>
 
-        <footer>
-            Made with ❤️ for Christmas 2026
-        </footer>
+  </div>
 
-    </main>
+  <div class="progress">
+    <div id="progressFill"></div>
+  </div>
 
-    <script src="script.js"></script>
+  <h3>Aircraft Assembly Board</h3>
+  <canvas id="board" width="600" height="600"></canvas>
+
+  <p id="message">Mission ready. Start assembling!</p>
+
+  <h3>Piece Hangar</h3>
+  <canvas id="tray" width="600" height="600"></canvas>
+
+</div>
+
+<div id="finalHint">
+
+  <h2>MISSION COMPLETE ✈</h2>
+
+  <p>
+    Outstanding work! The Boeing 787 has been restored.
+  </p>
+
+  <h2>In your full name.</h2>
+
+  <p>
+    Your final mystery awaits.
+  </p>
+
+</div>
+
+</div>
+
+<script>
+
+const GRID = 6;
+const SIZE = 600;
+const CELL = SIZE / GRID;
+
+const image = new Image();
+image.src = "boeing787.jpg";
+
+const board = document.getElementById("board");
+const tray = document.getElementById("tray");
+
+const bctx = board.getContext("2d");
+const tctx = tray.getContext("2d");
+
+let pieces = [];
+let placed = 0;
+let dragging = null;
+let startTime = Date.now();
+let trayPositions = new Map();
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function createPieces() {
+
+  pieces = shuffle(
+    Array.from({length: 36}, (_, i) => ({
+      x: i % GRID,
+      y: Math.floor(i / GRID),
+      done: false
+    }))
+  );
+
+  placed = 0;
+
+  render();
+  updateProgress();
+
+}
+
+function drawPiece(ctx, piece, x, y) {
+
+  ctx.drawImage(
+    image,
+    piece.x * image.width / GRID,
+    piece.y * image.height / GRID,
+    image.width / GRID,
+    image.height / GRID,
+    x,
+    y,
+    CELL,
+    CELL
+  );
+
+}
+
+function render() {
+
+  bctx.clearRect(0, 0, SIZE, SIZE);
+
+  bctx.fillStyle = "#071426";
+  bctx.fillRect(0, 0, SIZE, SIZE);
+
+  // Draw grid
+  bctx.strokeStyle = "#52738d";
+
+  for (let i = 0; i <= GRID; i++) {
+
+    bctx.beginPath();
+    bctx.moveTo(i * CELL, 0);
+    bctx.lineTo(i * CELL, SIZE);
+    bctx.stroke();
+
+    bctx.beginPath();
+    bctx.moveTo(0, i * CELL);
+    bctx.lineTo(SIZE, i * CELL);
+    bctx.stroke();
+
+  }
+
+  // Draw placed pieces
+  pieces.filter(p => p.done).forEach(p => {
+    drawPiece(bctx, p, p.x * CELL, p.y * CELL);
+  });
+
+  // Draw remaining pieces in hangar
+  tctx.clearRect(0, 0, SIZE, SIZE);
+
+  tctx.fillStyle = "#071426";
+  tctx.fillRect(0, 0, SIZE, SIZE);
+
+  const remaining = pieces.filter(p => !p.done);
+
+  remaining.forEach((p, index) => {
+
+    const x = (index % GRID) * CELL;
+    const y = Math.floor(index / GRID) * CELL;
+
+    trayPositions.set(p, {x, y});
+
+    drawPiece(tctx, p, x, y);
+
+    tctx.strokeStyle = "#8db9d6";
+    tctx.strokeRect(x, y, CELL, CELL);
+
+  });
+
+  // Draw dragged piece
+  if (dragging) {
+
+    drawPiece(
+      tctx,
+      dragging.piece,
+      dragging.x - CELL / 2,
+      dragging.y - CELL / 2
+    );
+
+  }
+
+}
+
+function updateProgress() {
+
+  const percent = Math.round(placed / 36 * 100);
+
+  document.getElementById("pieceCount").textContent =
+    placed + " / 36";
+
+  document.getElementById("percentage").textContent =
+    percent + "%";
+
+  document.getElementById("progressFill").style.width =
+    percent + "%";
+
+}
+
+function getPosition(event, canvas) {
+
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x: (event.clientX - rect.left) * SIZE / rect.width,
+    y: (event.clientY - rect.top) * SIZE / rect.height
+  };
+
+}
+
+tray.addEventListener("pointerdown", event => {
+
+  const pos = getPosition(event, tray);
+
+  const piece = pieces.find(p => {
+
+    if (p.done) return false;
+
+    const slot = trayPositions.get(p);
+
+    return pos.x >= slot.x &&
+           pos.x < slot.x + CELL &&
+           pos.y >= slot.y &&
+           pos.y < slot.y + CELL;
+
+  });
+
+  if (!piece) return;
+
+  dragging = {
+    piece,
+    x: pos.x,
+    y: pos.y
+  };
+
+  tray.setPointerCapture(event.pointerId);
+
+  render();
+
+});
+
+tray.addEventListener("pointermove", event => {
+
+  if (!dragging) return;
+
+  const pos = getPosition(event, tray);
+
+  dragging.x = pos.x;
+  dragging.y = pos.y;
+
+  render();
+
+});
+
+tray.addEventListener("pointerup", event => {
+
+  if (!dragging) return;
+
+  const pos = getPosition(event, board);
+
+  const column = Math.floor(pos.x / CELL);
+  const row = Math.floor(pos.y / CELL);
+
+  const piece = dragging.piece;
+
+  if (column === piece.x && row === piece.y) {
+
+    piece.done = true;
+    placed++;
+
+    document.getElementById("message").textContent =
+      "Correct placement! Keep going.";
+
+    if (placed === 36) {
+
+      document.getElementById("message").textContent =
+        "Aircraft assembly successful!";
+
+      document.getElementById("finalHint").style.display =
+        "block";
+
+      document.getElementById("finalHint").scrollIntoView({
+        behavior: "smooth"
+      });
+
+    }
+
+  } else {
+
+    document.getElementById("message").textContent =
+      "Not quite! Try another position.";
+
+  }
+
+  dragging = null;
+
+  render();
+  updateProgress();
+
+});
+
+document.getElementById("toggleReference").onclick = () => {
+
+  const ref = document.getElementById("reference");
+
+  ref.hidden = !ref.hidden;
+
+  document.getElementById("toggleReference").textContent =
+    ref.hidden ? "Show Reference" : "Hide Reference";
+
+};
+
+setInterval(() => {
+
+  const seconds = Math.floor((Date.now() - startTime) / 1000);
+
+  const minutes = Math.floor(seconds / 60);
+  const remaining = seconds % 60;
+
+  document.getElementById("timer").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(remaining).padStart(2, "0");
+
+}, 1000);
+
+image.onload = createPieces;
+
+image.onerror = () => {
+  document.getElementById("message").textContent =
+    "Aircraft image could not load. Check boeing787.jpg is in the repository root.";
+};
+
+</script>
+
 </body>
 </html>
-
