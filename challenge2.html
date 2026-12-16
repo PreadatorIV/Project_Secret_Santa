@@ -4,327 +4,469 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mission 02 - Connect the Signals</title>
+<title>Operation Christmas 2027</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;padding:22px 12px;min-height:100vh;
- background:radial-gradient(circle at top,#173654,#050b18 70%);
- color:#eaf4ff;font-family:Arial,sans-serif;text-align:center
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: #071426;
+  color: white;
+  font-family: Arial, sans-serif;
 }
-.container{max-width:430px;margin:auto}
-.tag{color:#53dcff;letter-spacing:3px;font-size:12px}
-h1{font-size:25px;margin:12px 0}
-p{color:#a9bfd5;font-size:14px;line-height:1.5}
-.panel{
- background:#10243a;border:1px solid #315778;
- border-radius:16px;padding:16px;margin-top:20px
+
+.container {
+  max-width: 1000px;
+  margin: auto;
 }
-.stats{display:flex;justify-content:space-around;font-size:12px;color:#a9bfd5}
-.stats strong{display:block;color:#50ddff;font-size:20px;margin-top:5px}
-#board{
- display:grid;grid-template-columns:repeat(4,1fr);
- gap:7px;max-width:330px;margin:22px auto
+
+header {
+  text-align: center;
+  padding: 10px 0;
 }
-.tile{
- aspect-ratio:1;border:1px solid #3a5d7c;
- border-radius:10px;background:#08192c;
- color:#5bdfff;font-size:clamp(22px,7vw,36px);
- display:flex;align-items:center;justify-content:center;
- cursor:pointer;touch-action:manipulation;
- user-select:none;padding:0
+
+header h1 {
+  color: #ffd36a;
+  font-size: clamp(23px, 5vw, 36px);
+  text-shadow: 0 0 15px #e9a52d;
 }
-.tile.connected{
- color:#72ffb8;background:#103b36;
- border-color:#43e8a2;box-shadow:0 0 10px #28c98b55
+
+header p { color: #bdeaff; }
+
+.status {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 15px 0;
 }
-.tile.terminal{
- background:#17466c;color:white;font-size:20px;font-weight:bold
+
+.box {
+  background: #102a46;
+  border: 1px solid #b88c42;
+  border-radius: 12px;
+  text-align: center;
+  padding: 12px;
 }
-button.action{
- background:linear-gradient(135deg,#00b9ed,#176ac7);
- color:white;border:0;border-radius:9px;
- padding:13px 18px;margin:6px;font-weight:bold
+
+.box small {
+  display: block;
+  color: #bdeaff;
 }
-button:disabled{opacity:.5}
-#message{min-height:40px;margin:12px 0}
-#hint,#success,#final{
- display:none;padding:14px;border-radius:10px;margin-top:12px
+
+.box strong {
+  display: block;
+  color: #ffd36a;
+  font-size: 21px;
+  margin-top: 5px;
 }
-#hint{background:#403414;color:#ffe18a}
-#success{background:#103b30;color:#80ffc0}
-#final{background:#103b30;color:#80ffc0;font-size:25px;font-weight:bold}
+
+.instructions {
+  background: #102a46;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #42698c;
+  margin-bottom: 12px;
+}
+
+.instructions h2 {
+  color: #ffd36a;
+  margin-top: 0;
+  font-size: 20px;
+}
+
+#targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.target {
+  padding: 8px 11px;
+  border-radius: 25px;
+  background: #193d5d;
+  border: 1px solid #547b9b;
+  font-size: 14px;
+}
+
+.target.done {
+  color: #79ffc0;
+  text-decoration: line-through;
+  border-color: #79ffc0;
+}
+
+.scene {
+  width: 100%;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 3px solid #d7a64e;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #09182b;
+}
+
+.scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hotspot {
+  position: absolute;
+  width: 12%;
+  height: 15%;
+  transform: translate(-50%, -50%);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.hotspot.found {
+  border: 3px solid #63ffad;
+  background: #63ffad35;
+  box-shadow: 0 0 18px #63ffad;
+}
+
+.feedback {
+  text-align: center;
+  min-height: 35px;
+  margin: 12px 0;
+  color: #bdeaff;
+  font-weight: bold;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: 0;
+  padding: 12px 20px;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+#hintButton {
+  background: #ffd36a;
+  color: #17243a;
+}
+
+#hintButton:disabled {
+  background: #555e69;
+  color: #c5cbd2;
+  cursor: not-allowed;
+}
+
+#restartButton {
+  background: #214665;
+  color: white;
+  border: 1px solid #74a5c9;
+}
+
+.hintText {
+  text-align: center;
+  color: #ffe69b;
+  min-height: 35px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #000e;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.modal {
+  background: #102a46;
+  border: 2px solid #ffd36a;
+  border-radius: 18px;
+  padding: 25px;
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+}
+
+.modal h2 { color: #ffd36a; }
+
+.finalClue {
+  color: #78ffc2;
+  font-size: 30px;
+  font-weight: bold;
+  margin: 20px 0;
+  letter-spacing: 2px;
+}
+
+@media(max-width: 600px) {
+  body { padding: 8px; }
+  .scene { aspect-ratio: 4 / 3; }
+  .hotspot { width: 15%; height: 17%; }
+}
 </style>
 </head>
+
 <body>
 <div class="container">
- <div class="tag">PROJECT UNKNOWN SANTA</div>
- <h1>⚡ CONNECT THE SIGNALS</h1>
- <p>MISSION 02<br>
- Reconnect the interrupted circuit.<br>
- Three possible routes. One successful transmission!</p>
 
- <div class="panel">
-  <div class="stats">
-   <div>LEVEL<strong id="level">1 / 3</strong></div>
-   <div>ATTEMPTS<strong id="attempts">0 / 2</strong></div>
-   <div>CONNECTED<strong id="progress">0%</strong></div>
+<header>
+  <h1>🎄 OPERATION: CHRISTMAS 2027 🎄</h1>
+  <p>NORTH POLE CLASSIFIED SEARCH MISSION</p>
+</header>
+
+<div class="status">
+  <div class="box">
+    <small>OBJECTS FOUND</small>
+    <strong id="foundCount">0 / 7</strong>
   </div>
 
-  <p id="instruction">Tap the tiles to rotate the circuits.</p>
-  <div id="board"></div>
-  <p id="message">Find a route from S to R.</p>
-  <div id="hint"></div>
-
-  <button class="action" id="check" onclick="checkSignal()">TRANSMIT SIGNAL</button>
-  <button class="action" onclick="resetLevel()">RESET LEVEL</button>
-
-  <div id="success">
-   <h2>✓ SIGNAL RESTORED!</h2>
-   <p id="successText"></p>
-   <button class="action" id="next" onclick="nextLevel()">NEXT LEVEL →</button>
+  <div class="box">
+    <small>HINTS USED</small>
+    <strong id="hintCount">0 / 5</strong>
   </div>
+</div>
 
-  <div id="final">IS HIDDEN IN</div>
- </div>
+<div class="instructions">
+  <h2>🎅 THE MYSTERY ROOM</h2>
+  <p>
+    Santa's secret control room is filled with hidden Christmas objects.
+    Find all seven objects to complete your mission!
+  </p>
+  <div id="targets"></div>
+</div>
 
- <p style="font-size:11px;letter-spacing:2px;margin-top:25px">
- CLASSIFIED TRANSMISSION • AUTHORIZED PERSONNEL ONLY
- </p>
+<div class="scene">
+
+  <img src="christmas-control-room.png"
+       alt="Christmas futuristic control room">
+
+  <!-- Hidden object search locations -->
+
+  <button class="hotspot"
+    style="left:17%;top:18%"
+    data-object="0" aria-label="Search for golden star"></button>
+
+  <button class="hotspot"
+    style="left:91%;top:75%"
+    data-object="1" aria-label="Search for teddy bear"></button>
+
+  <button class="hotspot"
+    style="left:96%;top:39%"
+    data-object="2" aria-label="Search for nutcracker"></button>
+
+  <button class="hotspot"
+    style="left:29%;top:67%"
+    data-object="3" aria-label="Search for mystery gift"></button>
+
+  <button class="hotspot"
+    style="left:8%;top:62%"
+    data-object="4" aria-label="Search for reindeer"></button>
+
+  <button class="hotspot"
+    style="left:95%;top:65%"
+    data-object="5" aria-label="Search for red stocking"></button>
+
+  <button class="hotspot"
+    style="left:81%;top:22%"
+    data-object="6" aria-label="Search for Santa's sleigh"></button>
+
+</div>
+
+<div class="feedback" id="feedback">
+  Tap the scene and find all seven objects!
+</div>
+
+<div class="buttons">
+  <button id="hintButton" disabled>
+    🔒 Hint Locked (Find 2 Objects)
+  </button>
+
+  <button id="restartButton">
+    ↻ Restart
+  </button>
+</div>
+
+<div class="hintText" id="hintText"></div>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>🎉 MISSION ACCOMPLISHED! 🎉</h2>
+    <p>
+      Excellent work, agent!
+      All seven hidden objects have been recovered.
+    </p>
+
+    <div class="finalClue">IS HIDDEN IN</div>
+
+    <p>The North Pole mission is complete!</p>
+
+    <button onclick="location.reload()">
+      Play Again
+    </button>
+  </div>
 </div>
 
 <script>
-const routes = [
- [
-  [[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3]],
-  [[3,0],[3,1],[3,2],[3,3],[2,3],[1,3],[0,3]],
-  [[3,0],[2,0],[2,1],[2,2],[2,3],[1,3],[0,3]]
- ],
- [
-  [[3,0],[2,0],[1,0],[1,1],[1,2],[1,3],[0,3]],
-  [[3,0],[3,1],[2,1],[2,2],[2,3],[1,3],[0,3]],
-  [[3,0],[3,1],[3,2],[2,2],[1,2],[0,2],[0,3]]
- ],
- [
-  [[3,0],[2,0],[2,1],[1,1],[1,2],[1,3],[0,3]],
-  [[3,0],[3,1],[3,2],[2,2],[2,3],[1,3],[0,3]],
-  [[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3]]
- ]
+
+const objects = [
+  {
+    name: "Golden Star",
+    hint: "Look towards the upper-left area of the Christmas room."
+  },
+  {
+    name: "Teddy Bear",
+    hint: "Search around the lower-right side of the room."
+  },
+  {
+    name: "Nutcracker",
+    hint: "Look on the right side, around the middle."
+  },
+  {
+    name: "Mystery Gift",
+    hint: "Look near the presents on the lower-left side."
+  },
+  {
+    name: "Reindeer",
+    hint: "Search the left side of the room."
+  },
+  {
+    name: "Red Stocking",
+    hint: "Look towards the right side, below the middle."
+  },
+  {
+    name: "Santa's Sleigh",
+    hint: "Look towards the upper-right area of the room."
+  }
 ];
 
-const hints=[
- "Try the left edge, the bottom edge, or the middle row. Follow each connection carefully.",
- "Look for a route that turns through the centre of the board.",
- "There are three possible paths. Check the corners and middle connections."
-];
+let found = [];
+let hintsUsed = 0;
 
-const arrows=["↑","→","↓","←"];
-const sourceIndex=12;
-const receiverIndex=3;
-let levelIndex=0;
-let tiles=[];
-let rotations=[];
-let attempts=0;
-let won=false;
+const targets = document.getElementById("targets");
+const hintButton = document.getElementById("hintButton");
+const hintText = document.getElementById("hintText");
+const feedback = document.getElementById("feedback");
 
-function cellIndex(cell){
- return cell[0]*4+cell[1];
+function renderTargets() {
+  targets.innerHTML = "";
+
+  objects.forEach((obj, index) => {
+    const item = document.createElement("span");
+    item.className = "target";
+
+    item.textContent = found.includes(index)
+      ? "✓ " + obj.name
+      : "🔎 " + obj.name;
+
+    if (found.includes(index)) {
+      item.classList.add("done");
+    }
+
+    targets.appendChild(item);
+  });
 }
 
-function directionBetween(a,b){
- const dr=b[0]-a[0];
- const dc=b[1]-a[1];
- if(dr===-1)return 0;
- if(dc===1)return 1;
- if(dr===1)return 2;
- return 3;
-}
+function updateProgress() {
+  document.getElementById("foundCount").textContent =
+    found.length + " / 7";
 
-function rotate(dirs,count){
- return dirs.map(d=>(d+count)%4);
-}
+  document.getElementById("hintCount").textContent =
+    hintsUsed + " / 5";
 
-function buildNetwork(){
- tiles=Array.from({length:16},()=>[]);
-
- // Combine all three valid routes into one circuit network.
- routes[levelIndex].forEach(route=>{
-  for(let i=0;i<route.length;i++){
-   const idx=cellIndex(route[i]);
-
-   if(i>0){
-    tiles[idx].push(directionBetween(route[i],route[i-1]));
-   }
-   if(i<route.length-1){
-    tiles[idx].push(directionBetween(route[i],route[i+1]));
-   }
-  }
- });
-
- tiles=tiles.map(dirs=>[...new Set(dirs)]);
-}
-
-function getPorts(i){
- if(i===sourceIndex)return [0,1];
- if(i===receiverIndex)return [2,3];
- return rotate(tiles[i],rotations[i]);
-}
-
-function connectedTiles(){
- const visited=new Set([sourceIndex]);
- const queue=[sourceIndex];
-
- while(queue.length){
-  const current=queue.shift();
-  const row=Math.floor(current/4);
-  const col=current%4;
-
-  for(const d of getPorts(current)){
-   let nr=row,nc=col;
-   if(d===0)nr--;
-   if(d===1)nc++;
-   if(d===2)nr++;
-   if(d===3)nc--;
-
-   if(nr<0||nr>3||nc<0||nc>3)continue;
-
-   const next=nr*4+nc;
-   if(visited.has(next))continue;
-
-   const opposite=(d+2)%4;
-   if(getPorts(next).includes(opposite)){
-    visited.add(next);
-    queue.push(next);
-   }
-  }
- }
- return visited;
-}
-
-function setup(){
- buildNetwork();
-
- // Add decoy circuit tiles to empty spaces.
- for(let i=0;i<16;i++){
-  if(tiles[i].length===0){
-   tiles[i]=Math.random()<0.5?[0,2]:[1,3];
-  }
- }
-
- // Scramble the circuit tiles.
- for(let i=0;i<16;i++){
-  rotations[i]=(i===sourceIndex||i===receiverIndex)
-   ?0:Math.floor(Math.random()*4);
- }
-
- // Avoid accidentally starting with a completed circuit.
- for(let tries=0;tries<30 && connectedTiles().has(receiverIndex);tries++){
-  const active=tiles.map((t,i)=>i)
-   .filter(i=>i!==sourceIndex&&i!==receiverIndex&&tiles[i].length>0);
-  const chosen=active[Math.floor(Math.random()*active.length)];
-  rotations[chosen]=(rotations[chosen]+1)%4;
- }
-
- attempts=0;
- won=false;
-
- document.getElementById("level").textContent=(levelIndex+1)+" / 3";
- document.getElementById("attempts").textContent="0 / 2";
- document.getElementById("progress").textContent="0%";
- document.getElementById("instruction").textContent=
-  "LEVEL "+(levelIndex+1)+" — Find any one of the three routes.";
- document.getElementById("message").textContent="Tap a tile to rotate it.";
- document.getElementById("hint").style.display="none";
- document.getElementById("success").style.display="none";
- document.getElementById("final").style.display="none";
- document.getElementById("check").disabled=false;
- document.getElementById("next").style.display="inline-block";
-
- draw();
-}
-
-function draw(){
- const board=document.getElementById("board");
- board.innerHTML="";
- const connected=connectedTiles();
-
- for(let i=0;i<16;i++){
-  const tile=document.createElement("button");
-  tile.className="tile";
-  tile.type="button";
-
-  if(i===sourceIndex){
-   tile.textContent="S";
-   tile.classList.add("terminal");
-  }else if(i===receiverIndex){
-   tile.textContent="R";
-   tile.classList.add("terminal");
-  }else{
-   tile.textContent=getPorts(i).map(d=>arrows[d]).join("");
+  if (found.length >= 2) {
+    hintButton.disabled = false;
+    hintButton.textContent =
+      hintsUsed >= 5 ? "✓ All Hints Used" : "💡 Get a Hint";
+  } else {
+    hintButton.disabled = true;
+    hintButton.textContent =
+      "🔒 Hint Locked (Find 2 Objects)";
   }
 
-  if(connected.has(i))tile.classList.add("connected");
+  renderTargets();
+}
 
-  tile.disabled=won||i===sourceIndex||i===receiverIndex;
+document.querySelectorAll(".hotspot").forEach(button => {
 
-  tile.addEventListener("click",()=>{
-   rotations[i]=(rotations[i]+1)%4;
-   draw();
+  button.addEventListener("click", () => {
+
+    const index = Number(button.dataset.object);
+
+    if (found.includes(index)) {
+      feedback.textContent = "You already found this object!";
+      return;
+    }
+
+    found.push(index);
+    button.classList.add("found");
+
+    feedback.textContent =
+      "✨ Found: " + objects[index].name + "!";
+
+    updateProgress();
+
+    if (found.length === 7) {
+      setTimeout(() => {
+        document.getElementById("overlay").style.display = "flex";
+      }, 700);
+    }
   });
 
-  board.appendChild(tile);
- }
+});
 
- const percent=won?100:Math.round(connected.size/16*100);
- document.getElementById("progress").textContent=percent+"%";
-}
+hintButton.addEventListener("click", () => {
 
-function checkSignal(){
- if(won)return;
+  if (found.length < 2 || hintsUsed >= 5) return;
 
- if(connectedTiles().has(receiverIndex)){
-  won=true;
-  draw();
+  const remaining = objects
+    .map((obj, index) => ({...obj, index}))
+    .filter(obj => !found.includes(obj.index));
 
-  document.getElementById("message").textContent=
-   "Transmission successfully restored!";
-  document.getElementById("success").style.display="block";
-  document.getElementById("successText").textContent=
-   "Excellent work! Level "+(levelIndex+1)+" completed.";
-  document.getElementById("check").disabled=true;
+  if (remaining.length === 0) return;
 
-  if(levelIndex===2){
-   document.getElementById("next").style.display="none";
-   document.getElementById("final").style.display="block";
-   document.getElementById("successText").textContent=
-    "All three transmissions restored. Your secret clue is unlocked!";
-  }
- }else{
-  attempts++;
-  document.getElementById("attempts").textContent=attempts+" / 2";
-  document.getElementById("message").textContent=
-   "Signal not connected. Try another arrangement.";
+  const nextHint = remaining[0];
 
-  if(attempts>=2){
-   document.getElementById("hint").textContent=
-    "💡 MISSION HINT: "+hints[levelIndex];
-   document.getElementById("hint").style.display="block";
-  }
- }
-}
+  hintText.textContent =
+    "💡 HINT " + (hintsUsed + 1) + ": " + nextHint.hint;
 
-function resetLevel(){
- setup();
-}
+  hintsUsed++;
 
-function nextLevel(){
- if(levelIndex<2){
-  levelIndex++;
-  setup();
- }
-}
+  updateProgress();
+});
 
-setup();
+document.getElementById("restartButton")
+  .addEventListener("click", () => {
+
+    found = [];
+    hintsUsed = 0;
+
+    document.querySelectorAll(".hotspot")
+      .forEach(button => button.classList.remove("found"));
+
+    hintText.textContent = "";
+    feedback.textContent =
+      "Mission restarted! Find all seven objects.";
+
+    updateProgress();
+  });
+
+updateProgress();
+
 </script>
 </body>
 </html>
