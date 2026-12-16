@@ -1,0 +1,478 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission 02 - Connect the Signals</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #142b49, #050b18 65%);
+  color: #eaf4ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px 12px 40px;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+
+.tag {
+  color: #50d9ff;
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: 27px;
+  margin: 12px 0 5px;
+}
+
+.subtitle {
+  color: #9fb7d0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.panel {
+  background: rgba(15, 35, 60, .85);
+  border: 1px solid #28527b;
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 20px;
+  box-shadow: 0 0 25px rgba(0, 170, 255, .08);
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  margin-bottom: 15px;
+  color: #a9c7e5;
+  font-size: 13px;
+}
+
+.stats strong {
+  display: block;
+  color: #50d9ff;
+  font-size: 20px;
+  margin-top: 5px;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  max-width: 350px;
+  margin: 18px auto;
+}
+
+.tile {
+  aspect-ratio: 1;
+  border: 1px solid #315578;
+  border-radius: 9px;
+  background: #0a1b30;
+  color: #50708f;
+  font-size: clamp(25px, 8vw, 37px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background .2s, color .2s;
+  touch-action: manipulation;
+}
+
+.tile.active {
+  color: #62eaff;
+  background: #103b5a;
+  border-color: #4edfff;
+  box-shadow: 0 0 12px rgba(65, 220, 255, .5);
+}
+
+.tile.connected {
+  color: #70ffb2;
+  background: #103b36;
+  border-color: #38d99b;
+}
+
+.tile.terminal {
+  color: #fff;
+  background: #174b76;
+  border-color: #6bdcff;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.tile:disabled {
+  cursor: default;
+}
+
+button {
+  background: linear-gradient(135deg, #00a8e8, #1767c5);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 13px 20px;
+  font-size: 14px;
+  font-weight: bold;
+  margin: 6px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+#message {
+  min-height: 45px;
+  color: #a9c7e5;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+
+.hint {
+  display: none;
+  background: #332b13;
+  color: #ffe28a;
+  border: 1px solid #8c7130;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.success {
+  display: none;
+  background: #103b30;
+  border: 1px solid #35d89a;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 15px;
+}
+
+.success h2 {
+  color: #72ffbd;
+}
+
+#finalClue {
+  display: none;
+  font-size: 25px;
+  color: #6dffba;
+  font-weight: bold;
+  margin: 15px 0;
+  letter-spacing: 1px;
+}
+
+.footer {
+  color: #66829e;
+  font-size: 11px;
+  margin-top: 25px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="tag">PROJECT UNKNOWN SANTA</div>
+  <h1>⚡ CONNECT THE SIGNALS</h1>
+
+  <p class="subtitle">
+    MISSION 02<br>
+    The transmission is interrupted.<br>
+    Reconnect the circuit to restore communication.
+  </p>
+
+  <div class="panel">
+
+    <div class="stats">
+      <div>LEVEL<strong id="level">1 / 3</strong></div>
+      <div>ATTEMPTS<strong id="attempts">0 / 2</strong></div>
+      <div>CONNECTED<strong id="progress">0%</strong></div>
+    </div>
+
+    <div id="instruction">
+      Tap the circuit tiles to rotate them.
+      Connect the source to the receiver!
+    </div>
+
+    <div id="board"></div>
+
+    <div id="message">Waiting for signal connection...</div>
+
+    <div id="hint" class="hint"></div>
+
+    <button id="checkBtn" onclick="checkSignal()">TRANSMIT SIGNAL</button>
+    <button id="resetBtn" onclick="resetLevel()">RESET LEVEL</button>
+
+    <div id="success" class="success">
+      <h2>✓ SIGNAL RESTORED!</h2>
+      <p id="successText">Transmission successful.</p>
+      <button id="nextBtn" onclick="nextLevel()">NEXT LEVEL →</button>
+    </div>
+
+    <div id="finalClue">
+      IS HIDDEN IN
+    </div>
+
+  </div>
+
+  <div class="footer">
+    CLASSIFIED TRANSMISSION • AUTHORIZED PERSONNEL ONLY
+  </div>
+
+</div>
+
+<script>
+// Each connection uses directions:
+// 0 = UP, 1 = RIGHT, 2 = DOWN, 3 = LEFT
+
+const levels = [
+  {
+    name: "LEVEL 1",
+    hint: "Start at S. Follow the straight path and turn at the corners.",
+    path: [
+      [2], [1,3], [1,3], [1,3], [3],
+      [0,2], [0,1], [1,3], [1,3], [0,2],
+      [0,2], [0,1], [1,3], [1,3], [0,2],
+      [0,2], [0,1], [1,3], [1,3], [0,2],
+      [0], [0], [0], [0], [0]
+    ],
+    start: 20,
+    end: 4
+  },
+  {
+    name: "LEVEL 2",
+    hint: "The signal travels through the middle row before turning upward.",
+    path: [
+      [2], [1,3], [1,3], [1,3], [3],
+      [0,2], [0,2], [0,2], [0,2], [0,2],
+      [0,1], [1,3], [1,3], [1,3], [0,3],
+      [0,2], [0,2], [0,2], [0,2], [0,2],
+      [0], [0], [0], [0], [0]
+    ],
+    start: 20,
+    end: 4
+  },
+  {
+    name: "LEVEL 3",
+    hint: "Follow the signal from the bottom-left, across the board, then up to the receiver.",
+    path: [
+      [2], [1,3], [1,3], [1,3], [3],
+      [0,2], [0,2], [0,2], [0,2], [0,2],
+      [0,2], [0,2], [0,2], [0,2], [0,2],
+      [0,1], [1,3], [1,3], [1,3], [0,3],
+      [0], [0], [0], [0], [0]
+    ],
+    start: 20,
+    end: 4
+  }
+];
+
+const symbols = ["↑", "→", "↓", "←"];
+let levelIndex = 0;
+let rotations = [];
+let attempts = 0;
+let completed = false;
+
+function rotateDirections(dirs, count) {
+  return dirs.map(d => (d + count) % 4);
+}
+
+function makeBoard() {
+  const level = levels[levelIndex];
+
+  rotations = level.path.map(() => Math.floor(Math.random() * 4));
+  rotations[level.start] = 0;
+  rotations[level.end] = 0;
+
+  // Ensure the initial board is not already solved.
+  if (isConnected()) {
+    rotations[1] = (rotations[1] + 1) % 4;
+  }
+
+  attempts = 0;
+  completed = false;
+
+  document.getElementById("level").textContent =
+    (levelIndex + 1) + " / 3";
+  document.getElementById("attempts").textContent = "0 / 2";
+  document.getElementById("progress").textContent = "0%";
+  document.getElementById("message").textContent =
+    "Tap a tile to rotate its circuit.";
+  document.getElementById("hint").style.display = "none";
+  document.getElementById("success").style.display = "none";
+  document.getElementById("finalClue").style.display = "none";
+  document.getElementById("checkBtn").disabled = false;
+
+  document.getElementById("instruction").textContent =
+    level.name + " — Restore the interrupted signal.";
+
+  drawBoard();
+}
+
+function drawBoard() {
+  const level = levels[levelIndex];
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+
+  const connected = getConnected();
+
+  level.path.forEach((dirs, index) => {
+    const tile = document.createElement("button");
+    tile.className = "tile";
+    tile.type = "button";
+
+    if (index === level.start) {
+      tile.textContent = "S";
+      tile.classList.add("terminal");
+    } else if (index === level.end) {
+      tile.textContent = "R";
+      tile.classList.add("terminal");
+    } else {
+      const current = rotateDirections(dirs, rotations[index]);
+      tile.textContent = current.map(d => symbols[d]).join("");
+      if (connected.has(index)) {
+        tile.classList.add("connected");
+      }
+    }
+
+    if (index === level.start || index === level.end) {
+      tile.disabled = true;
+    } else {
+      tile.disabled = completed;
+      tile.addEventListener("click", () => {
+        rotations[index] = (rotations[index] + 1) % 4;
+        drawBoard();
+      });
+    }
+
+    board.appendChild(tile);
+  });
+
+  const percent = Math.round(connected.size / 25 * 100);
+  document.getElementById("progress").textContent = percent + "%";
+}
+
+function getConnected() {
+  const level = levels[levelIndex];
+  const visited = new Set([level.start]);
+  const queue = [level.start];
+
+  while (queue.length) {
+    const current = queue.shift();
+    const row = Math.floor(current / 5);
+    const col = current % 5;
+
+    const dirs = current === level.start
+      ? [2]
+      : current === level.end
+      ? [0]
+      : rotateDirections(level.path[current], rotations[current]);
+
+    for (const dir of dirs) {
+      let nr = row;
+      let nc = col;
+
+      if (dir === 0) nr--;
+      if (dir === 1) nc++;
+      if (dir === 2) nr++;
+      if (dir === 3) nc--;
+
+      if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5) continue;
+
+      const next = nr * 5 + nc;
+      if (visited.has(next)) continue;
+
+      const otherDirs = next === level.start
+        ? [2]
+        : next === level.end
+        ? [0]
+        : rotateDirections(level.path[next], rotations[next]);
+
+      const opposite = (dir + 2) % 4;
+
+      if (otherDirs.includes(opposite)) {
+        visited.add(next);
+        queue.push(next);
+      }
+    }
+  }
+
+  return visited;
+}
+
+function isConnected() {
+  const level = levels[levelIndex];
+  return getConnected().has(level.end);
+}
+
+function checkSignal() {
+  if (completed) return;
+
+  if (isConnected()) {
+    completed = true;
+    drawBoard();
+
+    document.getElementById("message").textContent =
+      "Transmission established successfully!";
+    document.getElementById("success").style.display = "block";
+    document.getElementById("successText").textContent =
+      "You have restored the signal in Level " + (levelIndex + 1) + ".";
+
+    document.getElementById("checkBtn").disabled = true;
+
+    if (levelIndex === 2) {
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("finalClue").style.display = "block";
+      document.getElementById("successText").textContent =
+        "All three transmissions restored. Your secret clue is unlocked.";
+    } else {
+      document.getElementById("nextBtn").style.display = "inline-block";
+    }
+
+  } else {
+    attempts++;
+    document.getElementById("attempts").textContent =
+      attempts + " / 2";
+
+    document.getElementById("message").textContent =
+      "Signal not connected. Check the circuit paths and try again.";
+
+    if (attempts >= 2) {
+      document.getElementById("hint").textContent =
+        "💡 MISSION HINT: " + levels[levelIndex].hint;
+      document.getElementById("hint").style.display = "block";
+    }
+  }
+}
+
+function resetLevel() {
+  makeBoard();
+}
+
+function nextLevel() {
+  if (levelIndex < 2) {
+    levelIndex++;
+    makeBoard();
+  }
+}
+
+makeBoard();
+</script>
+</body>
+</html>
