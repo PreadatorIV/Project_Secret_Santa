@@ -373,12 +373,13 @@ function getPosition(event, canvas) {
 
 }
 
-tray.addEventListener("pointerdown", event => {
 
+let selectedPiece = null;
+
+tray.addEventListener("pointerdown", event => {
   const pos = getPosition(event, tray);
 
   const piece = pieces.find(p => {
-
     if (p.done) return false;
 
     const slot = trayPositions.get(p);
@@ -387,16 +388,67 @@ tray.addEventListener("pointerdown", event => {
            pos.x < slot.x + CELL &&
            pos.y >= slot.y &&
            pos.y < slot.y + CELL;
-
   });
 
   if (!piece) return;
 
-  dragging = {
-    piece,
-    x: pos.x,
-    y: pos.y
-  };
+  selectedPiece = piece;
+
+  document.getElementById("message").textContent =
+    "Piece selected! Now tap its correct position.";
+
+  render();
+
+  // Highlight selected piece
+  const slot = trayPositions.get(piece);
+
+  tctx.strokeStyle = "#ffd700";
+  tctx.lineWidth = 6;
+  tctx.strokeRect(slot.x + 3, slot.y + 3,
+                  CELL - 6, CELL - 6);
+});
+
+board.addEventListener("pointerdown", event => {
+  if (!selectedPiece) return;
+
+  const pos = getPosition(event, board);
+
+  const column = Math.floor(pos.x / CELL);
+  const row = Math.floor(pos.y / CELL);
+
+  if (column === selectedPiece.x &&
+      row === selectedPiece.y) {
+
+    selectedPiece.done = true;
+    placed++;
+
+    document.getElementById("message").textContent =
+      "Correct! Piece placed successfully.";
+
+    selectedPiece = null;
+
+    updateProgress();
+    render();
+
+    if (placed === 36) {
+      document.getElementById("message").textContent =
+        "Aircraft assembled successfully!";
+
+      document.getElementById("finalHint").style.display =
+        "block";
+
+      document.getElementById("finalHint")
+        .scrollIntoView({ behavior: "smooth" });
+    }
+
+  } else {
+
+    document.getElementById("message").textContent =
+      "Wrong position. Try again!";
+
+  }
+});
+
 
   tray.setPointerCapture(event.pointerId);
 
