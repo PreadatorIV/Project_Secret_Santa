@@ -7,114 +7,92 @@
 <title>Project Unknown Santa</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   min-height: 100vh;
+  padding: 22px 15px 40px;
   font-family: Arial, sans-serif;
   color: white;
   background:
-    radial-gradient(circle at top, #24533f, transparent 55%),
+    radial-gradient(circle at top, #28513d, transparent 50%),
     linear-gradient(145deg, #071b18, #101827 65%, #35121d);
-  padding: 25px 15px 45px;
 }
 
 .container {
-  max-width: 760px;
+  max-width: 700px;
   margin: auto;
 }
 
 header {
   text-align: center;
-  padding: 35px 10px 25px;
+  padding: 25px 5px;
 }
 
 .tag {
   display: inline-block;
-  color: #ffd98a;
-  border: 1px solid #a77b3c;
+  border: 1px solid #c49b55;
+  color: #ffdfa0;
   border-radius: 30px;
-  padding: 8px 15px;
-  font-size: 12px;
+  padding: 8px 14px;
+  font-size: 11px;
   letter-spacing: 2px;
 }
 
 h1 {
-  font-size: clamp(32px, 8vw, 52px);
-  margin: 22px 0 10px;
+  font-size: clamp(32px, 8vw, 50px);
   color: #ffe5a6;
   letter-spacing: 2px;
+  margin: 20px 0 10px;
 }
 
 .subtitle {
-  color: #d1d8d5;
+  color: #cbd5d0;
   line-height: 1.6;
 }
 
-.progress-box {
-  background: rgba(255,255,255,.08);
+.panel {
+  background: rgba(255,255,255,.075);
   border: 1px solid rgba(255,255,255,.15);
-  border-radius: 16px;
-  padding: 18px;
-  margin: 15px 0 25px;
-}
-
-.progress-heading {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  font-size: 14px;
-}
-
-.progress-track {
-  height: 9px;
-  background: #26352f;
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #d5a34f, #ffe4a0);
-  transition: width .4s;
-}
-
-.mission {
-  background: rgba(255,255,255,.07);
-  border: 1px solid rgba(255,255,255,.14);
   border-radius: 18px;
-  padding: 20px;
-  margin: 16px 0;
-  transition: .2s;
+  padding: 23px;
+  margin: 18px 0;
 }
 
-.mission h2 {
-  margin: 0 0 8px;
+h2 {
   color: #ffe5a6;
-  font-size: 21px;
+  margin-top: 0;
 }
 
-.mission p {
-  color: #d3dad7;
-  line-height: 1.5;
-  font-size: 14px;
+label {
+  display: block;
+  margin: 15px 0 7px;
+  color: #e4d7b8;
+  font-size: 13px;
 }
 
-.status {
-  font-size: 12px;
-  color: #e8c77f;
-  margin: 12px 0;
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #63736b;
+  background: #14251f;
+  color: white;
+  border-radius: 10px;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #e5bd70;
 }
 
 button {
   width: 100%;
-  border: 0;
-  border-radius: 12px;
   padding: 14px;
+  margin-top: 17px;
+  border: none;
+  border-radius: 11px;
   background: linear-gradient(90deg, #bd8739, #f2d18a);
   color: #21170c;
   font-weight: bold;
@@ -124,37 +102,96 @@ button {
 
 button:disabled {
   background: #48534f;
-  color: #b8c0bc;
+  color: #bbc2be;
   cursor: not-allowed;
 }
 
-.locked {
-  opacity: .55;
+.message {
+  color: #ffb5a8;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 13px;
+  min-height: 18px;
 }
 
-.complete {
-  border-color: #d6b45d;
+.hidden {
+  display: none !important;
+}
+
+.question {
+  background: rgba(0,0,0,.2);
+  border-radius: 13px;
+  padding: 20px;
+  margin: 18px 0;
+  line-height: 1.8;
+  font-size: 17px;
+  text-align: center;
+}
+
+.name {
+  color: #f5ce7e;
+  font-size: 26px;
+  letter-spacing: 5px;
+  font-weight: bold;
+  margin: 10px;
+}
+
+.mission {
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 15px;
+  padding: 19px;
+  margin: 15px 0;
+}
+
+.mission h3 {
+  color: #ffe5a6;
+  margin: 0 0 9px;
+}
+
+.mission p {
+  color: #cbd5d0;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.status {
+  color: #e8c77f;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.locked { opacity: .5; }
+.complete { border-color: #d6b45d; }
+
+.progress-track {
+  background: #26352f;
+  height: 9px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg,#bd8739,#ffe4a0);
+  height: 100%;
+  width: 0%;
+  transition: width .4s;
 }
 
 .final {
-  display: none;
   text-align: center;
-  background: rgba(207,165,79,.13);
   border: 1px solid #d6b45d;
   border-radius: 18px;
-  padding: 28px 20px;
-  margin-top: 25px;
-}
-
-.final h2 {
-  color: #ffe5a6;
+  padding: 25px;
+  background: rgba(207,165,79,.13);
 }
 
 footer {
   text-align: center;
-  color: #aebbb5;
-  font-size: 12px;
-  margin-top: 35px;
+  color: #9caea5;
+  font-size: 11px;
+  margin-top: 30px;
 }
 </style>
 </head>
@@ -166,49 +203,97 @@ footer {
   <div class="tag">CLASSIFIED • NORTH POLE OPERATIONS</div>
   <h1>PROJECT<br>UNKNOWN SANTA</h1>
   <p class="subtitle">
-    A Christmas mystery awaits you.<br>
-    Three challenges. Three clues. One secret identity.
+    Three challenges. Three clues.<br>
+    One secret identity.
   </p>
 </header>
 
-<div class="progress-box">
-  <div class="progress-heading">
-    <strong>MISSION PROGRESS</strong>
-    <strong id="progressText">0 / 3</strong>
+<!-- STAGE 1: LOGIN -->
+<section id="loginScreen" class="panel">
+  <h2>🔐 Identity Verification</h2>
+  <p class="subtitle">Agent identification is required to access this mission.</p>
+
+  <label for="userId">USER ID</label>
+  <input id="userId" type="text"
+    placeholder="Enter your full name"
+    autocomplete="off">
+
+  <label for="password">PASSWORD</label>
+  <input id="password" type="password"
+    placeholder="Enter mission password">
+
+  <button onclick="verifyLogin()">VERIFY IDENTITY</button>
+  <div id="loginMessage" class="message"></div>
+</section>
+
+<!-- STAGE 2: RIDDLE -->
+<section id="riddleScreen" class="panel hidden">
+  <div class="tag">ACCESS GRANTED</div>
+  <h2 style="margin-top:20px">🧩 Riddle 01 — Identity Check</h2>
+  <p class="subtitle">
+    One final verification before your first mission.
+    Fill in the blank correctly.
+  </p>
+
+  <div class="question">
+    How many letters, excluding vowels, are there in your name?
+    <div class="name">REVATHY</div>
+    <strong>Answer: ______</strong>
   </div>
-  <div class="progress-track">
-    <div class="progress-fill" id="progressFill"></div>
+
+  <label for="riddleAnswer">YOUR ANSWER</label>
+  <input id="riddleAnswer" type="number"
+    placeholder="Enter your answer">
+
+  <button onclick="verifyRiddle()">SUBMIT ANSWER</button>
+  <div id="riddleMessage" class="message"></div>
+</section>
+
+<!-- STAGE 3: MISSIONS -->
+<section id="dashboard" class="hidden">
+
+  <div class="panel">
+    <h2>🎄 Mission Control</h2>
+    <p class="subtitle">Your Christmas adventure begins now.</p>
+    <div style="display:flex;justify-content:space-between">
+      <strong>MISSION PROGRESS</strong>
+      <strong id="progressText">0 / 3</strong>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
   </div>
-</div>
 
-<div class="mission" id="mission1">
-  <h2>🎄 Challenge 01 — Frosty Match</h2>
-  <p>Match the Christmas candies and reach the target score to uncover your first clue.</p>
-  <div class="status" id="status1">● READY TO BEGIN</div>
-  <button id="button1" onclick="openGame(1)">START CHALLENGE 01</button>
-</div>
+  <div class="mission" id="mission1">
+    <h3>🎄 Challenge 01 — Frosty Match</h3>
+    <p>Match the Christmas candies and reach the target score to uncover your first clue.</p>
+    <div class="status" id="status1">READY TO PLAY</div>
+    <button id="button1" onclick="openGame(1)">START CHALLENGE 01</button>
+  </div>
 
-<div class="mission locked" id="mission2">
-  <h2>🔎 Challenge 02 — Operation Christmas 2027</h2>
-  <p>Search the North Pole control room. Find all seven hidden objects to reveal your next clue.</p>
-  <div class="status" id="status2">🔒 LOCKED — COMPLETE CHALLENGE 01</div>
-  <button id="button2" disabled onclick="openGame(2)">LOCKED</button>
-</div>
+  <div class="mission locked" id="mission2">
+    <h3>🔎 Challenge 02 — Operation Christmas 2027</h3>
+    <p>Search the North Pole control room and discover all seven hidden objects.</p>
+    <div class="status" id="status2">LOCKED</div>
+    <button id="button2" disabled onclick="openGame(2)">LOCKED</button>
+  </div>
 
-<div class="mission locked" id="mission3">
-  <h2>✈️ Challenge 03 — Final Assembly</h2>
-  <p>Assemble the aircraft puzzle. Your final clue is waiting at the destination.</p>
-  <div class="status" id="status3">🔒 LOCKED — COMPLETE CHALLENGE 02</div>
-  <button id="button3" disabled onclick="openGame(3)">LOCKED</button>
-</div>
+  <div class="mission locked" id="mission3">
+    <h3>✈️ Challenge 03 — Final Assembly</h3>
+    <p>Assemble the aircraft puzzle and uncover the final clue.</p>
+    <div class="status" id="status3">LOCKED</div>
+    <button id="button3" disabled onclick="openGame(3)">LOCKED</button>
+  </div>
 
-<div class="final" id="finalReveal">
-  <h2>🎅 MISSION ACCOMPLISHED!</h2>
-  <p>All three challenges are complete.</p>
-  <p><strong>The mystery has been solved.</strong></p>
-  <p>Thank you for being part of this Christmas adventure!</p>
-  <div style="font-size:35px;margin:15px">🎄 🎁 ⭐</div>
-</div>
+  <div id="finalReveal" class="final hidden">
+    <h2>🎅 MISSION ACCOMPLISHED!</h2>
+    <p>All three challenges are complete.</p>
+    <p>The mystery has been solved!</p>
+    <div style="font-size:40px">🎄 🎁 ⭐</div>
+    <p>Thank you for being part of this Christmas adventure.</p>
+  </div>
+
+</section>
 
 <footer>
   PROJECT UNKNOWN SANTA • CHRISTMAS & NEW YEAR 2027
@@ -217,19 +302,77 @@ footer {
 </div>
 
 <script>
+const PASSWORD = "Secretsanta2027";
+
 const gameFiles = {
   1: "challenge1.html",
   2: "challenge2.html",
   3: "challenge3.html"
 };
 
+function showScreen(screenId) {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("riddleScreen").classList.add("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+
+  document.getElementById(screenId).classList.remove("hidden");
+}
+
+function verifyLogin() {
+  const user = document.getElementById("userId").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("loginMessage");
+
+  if (user.toLowerCase() !== "revathy radha krishnan") {
+    message.textContent = "IDENTITY NOT RECOGNISED. TRY AGAIN.";
+    return;
+  }
+
+  if (password !== PASSWORD) {
+    message.textContent = "INCORRECT PASSWORD. ACCESS DENIED.";
+    return;
+  }
+
+  localStorage.setItem("unknownSantaLogin", "true");
+
+  if (localStorage.getItem("unknownSantaRiddle") === "true") {
+    showDashboard();
+  } else {
+    showScreen("riddleScreen");
+  }
+}
+
+function verifyRiddle() {
+  const answer = document.getElementById("riddleAnswer").value.trim();
+  const message = document.getElementById("riddleMessage");
+
+  if (answer === "5") {
+    localStorage.setItem("unknownSantaRiddle", "true");
+    message.style.color = "#b9edbd";
+    message.textContent = "CORRECT! FIRST MISSION UNLOCKED.";
+
+    setTimeout(showDashboard, 900);
+  } else {
+    message.style.color = "#ffb5a8";
+    message.textContent = "INCORRECT ANSWER. TRY AGAIN.";
+  }
+}
+
 function isComplete(number) {
-  return localStorage.getItem("unknownSantaCompleted" + number) === "true";
+  return localStorage.getItem(
+    "unknownSantaCompleted" + number
+  ) === "true";
 }
 
 function openGame(number) {
   if (number > 1 && !isComplete(number - 1)) return;
+
   window.location.href = gameFiles[number];
+}
+
+function showDashboard() {
+  showScreen("dashboard");
+  updateDashboard();
 }
 
 function updateDashboard() {
@@ -263,19 +406,26 @@ function updateDashboard() {
       button.textContent = "START CHALLENGE 0" + i;
     } else {
       card.classList.add("locked");
-      status.textContent =
-        "🔒 LOCKED — COMPLETE CHALLENGE 0" + (i - 1);
+      status.textContent = "🔒 LOCKED";
       button.disabled = true;
       button.textContent = "LOCKED";
     }
   }
 
-  if (completed === 3) {
-    document.getElementById("finalReveal").style.display = "block";
-  }
+  document.getElementById("finalReveal")
+    .classList.toggle("hidden", completed !== 3);
 }
 
-updateDashboard();
+// Restore the correct stage when the website is opened again.
+if (localStorage.getItem("unknownSantaLogin") === "true") {
+  if (localStorage.getItem("unknownSantaRiddle") === "true") {
+    showDashboard();
+  } else {
+    showScreen("riddleScreen");
+  }
+} else {
+  showScreen("loginScreen");
+}
 </script>
 
 </body>
