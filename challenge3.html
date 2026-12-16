@@ -218,7 +218,11 @@ button {
   <h2>In your full name.</h2>
 
   <p>MISSION ACCOMPLISHED</p>
-
+  
+<button onclick="window.location.href='index.html'">
+  CONTINUE TO FINAL REVEAL
+</button>
+  
 </div>
 
 </div>
@@ -420,20 +424,25 @@ board.addEventListener("pointerdown", event => {
     updateProgress();
     render();
 
-    if (placed === 25) {
+    
+if (placed === 25) {
 
-      finished = true;
+  finished = true;
 
-      document.getElementById("message").textContent =
-        "All aircraft pieces assembled!";
+  // Save Challenge 3 completion
+  localStorage.setItem("unknownSantaCompleted3", "true");
 
-      document.getElementById("finalHint").style.display =
-        "block";
+  document.getElementById("message").textContent =
+    "All aircraft pieces assembled!";
 
-      document.getElementById("finalHint")
-        .scrollIntoView({behavior: "smooth"});
+  document.getElementById("finalHint").style.display =
+    "block";
 
-    }
+  document.getElementById("finalHint")
+    .scrollIntoView({behavior: "smooth"});
+
+}
+    
 
   } else {
 
