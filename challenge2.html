@@ -29,7 +29,7 @@ p{color:#a9bfd5;font-size:14px;line-height:1.5}
 .tile{
  aspect-ratio:1;border:1px solid #3a5d7c;
  border-radius:10px;background:#08192c;
- color:#5bdfff;font-size:clamp(23px,8vw,37px);
+ color:#5bdfff;font-size:clamp(22px,7vw,36px);
  display:flex;align-items:center;justify-content:center;
  cursor:pointer;touch-action:manipulation;
  user-select:none;padding:0
@@ -38,7 +38,9 @@ p{color:#a9bfd5;font-size:14px;line-height:1.5}
  color:#72ffb8;background:#103b36;
  border-color:#43e8a2;box-shadow:0 0 10px #28c98b55
 }
-.tile.terminal{background:#17466c;color:white;font-size:20px;font-weight:bold}
+.tile.terminal{
+ background:#17466c;color:white;font-size:20px;font-weight:bold
+}
 button.action{
  background:linear-gradient(135deg,#00b9ed,#176ac7);
  color:white;border:0;border-radius:9px;
@@ -58,7 +60,9 @@ button:disabled{opacity:.5}
 <div class="container">
  <div class="tag">PROJECT UNKNOWN SANTA</div>
  <h1>⚡ CONNECT THE SIGNALS</h1>
- <p>MISSION 02<br>Reconnect the interrupted circuit.<br>Connect the source to the receiver!</p>
+ <p>MISSION 02<br>
+ Reconnect the interrupted circuit.<br>
+ Three possible routes. One successful transmission!</p>
 
  <div class="panel">
   <div class="stats">
@@ -69,7 +73,7 @@ button:disabled{opacity:.5}
 
   <p id="instruction">Tap the tiles to rotate the circuits.</p>
   <div id="board"></div>
-  <p id="message">Waiting for signal...</p>
+  <p id="message">Find a route from S to R.</p>
   <div id="hint"></div>
 
   <button class="action" id="check" onclick="checkSignal()">TRANSMIT SIGNAL</button>
@@ -90,19 +94,28 @@ button:disabled{opacity:.5}
 </div>
 
 <script>
-const levels=[
- {
-  hint:"Start at S. Move up the left side, then turn right across the top row.",
-  route:[[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3]]
- },
- {
-  hint:"Start by moving right. Follow the middle section and turn upward toward R.",
-  route:[[3,0],[3,1],[2,1],[1,1],[1,2],[1,3],[0,3]]
- },
- {
-  hint:"Move up from S, turn right through the middle, then travel up and right to R.",
-  route:[[3,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,3]]
- }
+const routes = [
+ [
+  [[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3]],
+  [[3,0],[3,1],[3,2],[3,3],[2,3],[1,3],[0,3]],
+  [[3,0],[2,0],[2,1],[2,2],[2,3],[1,3],[0,3]]
+ ],
+ [
+  [[3,0],[2,0],[1,0],[1,1],[1,2],[1,3],[0,3]],
+  [[3,0],[3,1],[2,1],[2,2],[2,3],[1,3],[0,3]],
+  [[3,0],[3,1],[3,2],[2,2],[1,2],[0,2],[0,3]]
+ ],
+ [
+  [[3,0],[2,0],[2,1],[1,1],[1,2],[1,3],[0,3]],
+  [[3,0],[3,1],[3,2],[2,2],[2,3],[1,3],[0,3]],
+  [[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3]]
+ ]
+];
+
+const hints=[
+ "Try the left edge, the bottom edge, or the middle row. Follow each connection carefully.",
+ "Look for a route that turns through the centre of the board.",
+ "There are three possible paths. Check the corners and middle connections."
 ];
 
 const arrows=["↑","→","↓","←"];
@@ -131,65 +144,29 @@ function rotate(dirs,count){
  return dirs.map(d=>(d+count)%4);
 }
 
-function setup(){
- const route=levels[levelIndex].route;
+function buildNetwork(){
  tiles=Array.from({length:16},()=>[]);
- rotations=Array(16).fill(0);
 
- // Build the correct connections for the route.
- for(let i=0;i<route.length;i++){
-  const cell=route[i];
-  const idx=cellIndex(cell);
+ // Combine all three valid routes into one circuit network.
+ routes[levelIndex].forEach(route=>{
+  for(let i=0;i<route.length;i++){
+   const idx=cellIndex(route[i]);
 
-  if(i>0){
-   tiles[idx].push(directionBetween(cell,route[i-1]));
+   if(i>0){
+    tiles[idx].push(directionBetween(route[i],route[i-1]));
+   }
+   if(i<route.length-1){
+    tiles[idx].push(directionBetween(route[i],route[i+1]));
+   }
   }
-  if(i<route.length-1){
-   tiles[idx].push(directionBetween(cell,route[i+1]));
-  }
- }
+ });
 
- // Add harmless-looking circuit pieces to unused tiles.
- for(let i=0;i<16;i++){
-  if(tiles[i].length===0){
-   tiles[i]=Math.random()<0.5?[0,2]:[1,3];
-   rotations[i]=Math.floor(Math.random()*4);
-  }
- }
-
- // Scramble the route tiles, but not the source or receiver.
- for(let i=1;i<route.length-1;i++){
-  rotations[cellIndex(route[i])]=1+Math.floor(Math.random()*3);
- }
-
- attempts=0;
- won=false;
-
- document.getElementById("level").textContent=(levelIndex+1)+" / 3";
- document.getElementById("attempts").textContent="0 / 2";
- document.getElementById("progress").textContent="0%";
- document.getElementById("instruction").textContent=
-  "LEVEL "+(levelIndex+1)+" — Restore the signal.";
- document.getElementById("message").textContent="Tap a tile to rotate it.";
- document.getElementById("hint").style.display="none";
- document.getElementById("success").style.display="none";
- document.getElementById("final").style.display="none";
- document.getElementById("check").disabled=false;
- document.getElementById("next").style.display="inline-block";
-
- draw();
+ tiles=tiles.map(dirs=>[...new Set(dirs)]);
 }
 
 function getPorts(i){
- const route=levels[levelIndex].route;
-
- if(i===sourceIndex){
-  return [directionBetween(route[0],route[1])];
- }
- if(i===receiverIndex){
-  const last=route[route.length-1];
-  return [directionBetween(last,route[route.length-2])];
- }
+ if(i===sourceIndex)return [0,1];
+ if(i===receiverIndex)return [2,3];
  return rotate(tiles[i],rotations[i]);
 }
 
@@ -222,6 +199,48 @@ function connectedTiles(){
   }
  }
  return visited;
+}
+
+function setup(){
+ buildNetwork();
+
+ // Add decoy circuit tiles to empty spaces.
+ for(let i=0;i<16;i++){
+  if(tiles[i].length===0){
+   tiles[i]=Math.random()<0.5?[0,2]:[1,3];
+  }
+ }
+
+ // Scramble the circuit tiles.
+ for(let i=0;i<16;i++){
+  rotations[i]=(i===sourceIndex||i===receiverIndex)
+   ?0:Math.floor(Math.random()*4);
+ }
+
+ // Avoid accidentally starting with a completed circuit.
+ for(let tries=0;tries<30 && connectedTiles().has(receiverIndex);tries++){
+  const active=tiles.map((t,i)=>i)
+   .filter(i=>i!==sourceIndex&&i!==receiverIndex&&tiles[i].length>0);
+  const chosen=active[Math.floor(Math.random()*active.length)];
+  rotations[chosen]=(rotations[chosen]+1)%4;
+ }
+
+ attempts=0;
+ won=false;
+
+ document.getElementById("level").textContent=(levelIndex+1)+" / 3";
+ document.getElementById("attempts").textContent="0 / 2";
+ document.getElementById("progress").textContent="0%";
+ document.getElementById("instruction").textContent=
+  "LEVEL "+(levelIndex+1)+" — Find any one of the three routes.";
+ document.getElementById("message").textContent="Tap a tile to rotate it.";
+ document.getElementById("hint").style.display="none";
+ document.getElementById("success").style.display="none";
+ document.getElementById("final").style.display="none";
+ document.getElementById("check").disabled=false;
+ document.getElementById("next").style.display="inline-block";
+
+ draw();
 }
 
 function draw(){
@@ -278,17 +297,17 @@ function checkSignal(){
    document.getElementById("next").style.display="none";
    document.getElementById("final").style.display="block";
    document.getElementById("successText").textContent=
-    "All three signals restored. Your secret clue is unlocked!";
+    "All three transmissions restored. Your secret clue is unlocked!";
   }
  }else{
   attempts++;
   document.getElementById("attempts").textContent=attempts+" / 2";
   document.getElementById("message").textContent=
-   "Signal not connected. Check the paths and try again.";
+   "Signal not connected. Try another arrangement.";
 
   if(attempts>=2){
    document.getElementById("hint").textContent=
-    "💡 HINT: "+levels[levelIndex].hint;
+    "💡 MISSION HINT: "+hints[levelIndex];
    document.getElementById("hint").style.display="block";
   }
  }
