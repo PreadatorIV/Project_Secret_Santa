@@ -398,6 +398,8 @@ function showWin(){
   document.getElementById("overlay").style.display="flex";
 }
 
+localStorage.setItem("unknownSantaCompleted1", "true");
+  
 function showLose(){
   busy=true;
   document.getElementById("resultTitle").textContent="❄️ Almost There!";
