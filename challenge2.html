@@ -99,7 +99,16 @@ button { font:inherit; }
     <p id="hintText" aria-live="polite">Find any 2 objects to unlock hints.</p>
 
     <div class="scene" id="scene" aria-label="North Pole control room hidden object scene">
-      <img src="christmas-control-room.png" alt="Santa's North Pole control room with hidden Christmas objects">
+      <img
+  src="./christmas-control-room.png"
+  alt="Santa's North Pole control room"
+  onerror="this.style.display='none';
+  document.getElementById('imageError').style.display='block';"
+>
+
+<p id="imageError" style="display:none;color:#ff7777;text-align:center;padding:30px;">
+  IMAGE NOT FOUND! Check the filename and upload location.
+</p>
       <!-- Hotspots are positioned as percentages of the image. -->
       <button class="hotspot" data-object="star" aria-label="Find the Golden Star" style="left:12%;top:10%;width:13%;height:17%;"></button>
       <button class="hotspot" data-object="reindeer" aria-label="Find the Reindeer" style="left:11%;top:43%;width:22%;height:34%;"></button>
